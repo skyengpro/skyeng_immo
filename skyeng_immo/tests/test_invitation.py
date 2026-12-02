@@ -91,7 +91,7 @@ class TestInvitation(IntegrationTestCase):
 				self.assertEqual(self.invite(customer)["roles"], roles)
 				self.assertTrue(set(roles) <= set(frappe.get_roles(email)))
 
-	def test_new_user_is_linked_scoped_and_emailed_a_password_link(self):
+	def test_new_user_is_linked_scoped_and_emailed_a_sky_immo_password_link(self):
 		customer, email = make_invitee(owns=True)
 		result = self.invite(customer)
 
@@ -107,7 +107,23 @@ class TestInvitation(IntegrationTestCase):
 
 		messages = sent_to(email)
 		self.assertEqual(len(messages), 1)
-		self.assertIn("/update-password?key=", messages[0])
+		self.assertIn("Sky-immo", messages[0])
+		self.assertIn("Your Sky-immo account is ready.", messages[0])
+		self.assertIn("/sky-immo/choisir-mot-de-passe?key=", messages[0])
+
+	def test_selected_role_invites_a_customer_before_their_property_or_lease_is_created(self):
+		customer, email = make_invitee()
+		frappe.db.set_value("Customer", customer, "sky_immo_role", "Tenant")
+
+		result = self.invite(customer)
+
+		self.assertEqual(result["roles"], ["Tenant"])
+		self.assertIn("Tenant", frappe.get_roles(email))
+
+	def test_role_is_inferred_when_customer_has_no_selected_role(self):
+		customer, _ = make_invitee(owns=True)
+
+		self.assertEqual(self.invite(customer)["roles"], ["Landlord"])
 
 	def test_existing_user_is_reused_and_keeps_their_roles(self):
 		customer, email = make_invitee(owns=True)

@@ -7,6 +7,7 @@ const tenant = { space: 'tenant' }
 const routes = [
   { path: '/connexion', name: 'login', component: () => import('./pages/Login.vue'), meta: { public: true } },
   { path: '/mot-de-passe-oublie', name: 'forgot', component: () => import('./pages/Forgot.vue'), meta: { public: true } },
+  { path: '/choisir-mot-de-passe', name: 'choose-password', component: () => import('./pages/ChoosePassword.vue'), meta: { public: true } },
   { path: '/', name: 'root', redirect: () => home() },
 
   { path: '/proprietaire', name: 'owner-home', component: () => import('./pages/owner/Home.vue'), meta: owner },

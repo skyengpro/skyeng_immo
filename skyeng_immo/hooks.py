@@ -137,6 +137,7 @@ fixtures = [
 				"name",
 				"in",
 				[
+					"Customer-sky_immo_role",
 					"Issue-sky_immo_status",
 					"Issue-sky_immo_decision_note",
 					"Issue-sky_immo_decided_by",
@@ -146,6 +147,7 @@ fixtures = [
 			]
 		],
 	},
+	{"dt": "Email Template", "filters": [["name", "=", "Sky Immo account invitation"]]},
 	{"dt": "Workspace", "filters": [["name", "=", "Immobilier"]]},
 	{"dt": "Workspace Sidebar", "filters": [["name", "=", "Immobilier"]]},
 	{"dt": "Desktop Icon", "filters": [["label", "=", "Immobilier"]]},

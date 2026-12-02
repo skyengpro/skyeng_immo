@@ -5,11 +5,16 @@ code create the User and the Portal User row with `ignore_permissions`, since th
 usually cannot write either.
 """
 
+from urllib.parse import parse_qs, urlencode, urlparse
+
 import frappe
 from frappe import _
-from frappe.utils import now_datetime
+from frappe.utils import get_url, now_datetime
 
 from skyeng_immo.access import LANDLORD, MANAGER_ROLES, TENANT
+
+INVITATION_TEMPLATE = "Sky Immo account invitation"
+CUSTOMER_ROLE_FIELD = "sky_immo_role"
 
 
 @frappe.whitelist(methods=["POST"])
@@ -31,13 +36,16 @@ def invite_customer(customer: str) -> dict:
 	if not roles:
 		frappe.throw(_("Customer {0} owns no property and has no active lease.").format(customer))
 
-	user, created = get_or_create_user(email, frappe.db.get_value("Customer", customer, "customer_name"))
-	user.append_roles(*roles)
-	user.save(ignore_permissions=True)
+	user, created = get_or_create_user(
+		email, frappe.db.get_value("Customer", customer, "customer_name"), roles
+	)
+	if not created:
+		user.append_roles(*roles)
+		user.save(ignore_permissions=True)
 	link_portal_user(customer, user.name)
 
 	try:
-		user.send_welcome_mail_to_user()
+		send_invitation(user)
 	except frappe.OutgoingEmailError:
 		frappe.throw(_("No outgoing email account is set up, so the invitation cannot be sent."))
 
@@ -52,10 +60,14 @@ def get_customer_email(customer: str) -> str:
 
 
 def get_app_roles(customer: str) -> list[str]:
-	"""Landlord if the customer owns a property, Tenant if they have an active lease.
+	"""Use the selected role, or infer it from the customer's property and leases.
 
 	Owning a unit through its parent means the parent names the customer, so no tree walk is needed.
 	"""
+	selected_role = get_selected_role(customer)
+	if selected_role:
+		return [selected_role]
+
 	roles = []
 	if frappe.db.exists("Property", {"unit_owner": customer}):
 		roles.append(LANDLORD)
@@ -64,7 +76,20 @@ def get_app_roles(customer: str) -> list[str]:
 	return roles
 
 
-def get_or_create_user(email: str, full_name: str):
+def get_selected_role(customer: str) -> str | None:
+	"""Return the optional role selected on Customer, if its fixture is installed."""
+	if not frappe.get_meta("Customer").has_field(CUSTOMER_ROLE_FIELD):
+		return None
+
+	role = frappe.db.get_value("Customer", customer, CUSTOMER_ROLE_FIELD)
+	if not role:
+		return None
+	if role not in {LANDLORD, TENANT}:
+		frappe.throw(_("Invalid Sky Immo role."))
+	return role
+
+
+def get_or_create_user(email: str, full_name: str, roles: list[str]):
 	if frappe.db.exists("User", email):
 		user = frappe.get_doc("User", email)
 		if not user.enabled:
@@ -72,10 +97,37 @@ def get_or_create_user(email: str, full_name: str):
 		return user, False
 
 	user = frappe.get_doc(
-		{"doctype": "User", "email": email, "first_name": full_name, "send_welcome_email": 0}
+		{
+			"doctype": "User",
+			"email": email,
+			"first_name": full_name,
+			"roles": [{"role": role} for role in roles],
+			"send_welcome_email": 0,
+		}
 	)
 	user.insert(ignore_permissions=True)
 	return user, True
+
+
+def send_invitation(user) -> None:
+	"""Send the Sky Immo account email with a link to the branded password page."""
+	user.send_login_mail(
+		_("Welcome to Sky-immo"),
+		"new_user",
+		{
+			"link": password_setup_link(user),
+			"site_url": get_url(),
+			"app_name": "Sky-immo",
+		},
+		custom_template=INVITATION_TEMPLATE,
+		wrapper=None,
+	)
+
+
+def password_setup_link(user) -> str:
+	"""Create a standard Frappe reset key and route it to Sky Immo's password page."""
+	key = parse_qs(urlparse(user._reset_password()).query)["key"][0]
+	return get_url(f"/sky-immo/choisir-mot-de-passe?{urlencode({'key': key})}", allow_header_override=False)
 
 
 def link_portal_user(customer: str, user: str) -> None:

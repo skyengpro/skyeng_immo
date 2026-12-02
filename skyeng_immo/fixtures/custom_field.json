@@ -1,6 +1,18 @@
 [
  {
   "doctype": "Custom Field",
+  "name": "Customer-sky_immo_role",
+  "dt": "Customer",
+  "fieldname": "sky_immo_role",
+  "label": "Sky Immo role",
+  "fieldtype": "Select",
+  "options": "\nLandlord\nTenant",
+  "insert_after": "customer_name",
+  "module": "Immobilier",
+  "description": "Optional. The selected role is assigned when this customer is invited to Sky Immo; otherwise it is inferred from their properties and active leases."
+ },
+ {
+  "doctype": "Custom Field",
   "name": "Issue-sky_immo_status",
   "dt": "Issue",
   "fieldname": "sky_immo_status",
