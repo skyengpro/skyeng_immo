@@ -26,7 +26,6 @@
           <button v-for="o in [['fr', 'Français'], ['en', 'English']]" :key="o[0]" class="flex-1 rounded-full py-2 text-[13.5px] font-semibold transition"
             :class="lang === o[0] ? 'bg-ink text-on-ink' : 'text-ink-mute hover:text-ink'" :aria-pressed="lang === o[0]" @click="change(o[0])">{{ o[1] }}</button>
         </div>
-        <p class="mt-3 text-[12.5px] text-ink-mute">{{ t('Screens, and the emails you receive, switch to this language.') }}</p>
       </Panel>
 
       <Panel :title="t('Appearance')" padded>
@@ -36,8 +35,9 @@
             <span :class="o[2]" class="size-4" />{{ t(o[1]) }}
           </button>
         </div>
-        <p class="mt-3 text-[12.5px] text-ink-mute">{{ t('Light, dark, or the same as your phone.') }}</p>
       </Panel>
+
+      <InstallPanel />
 
       <p class="flex items-start gap-3 rounded-app border border-line bg-card/60 px-4 py-3.5 text-[13.5px] text-ink-soft md:col-span-2">
         <span class="lucide-info mt-0.5 size-4 shrink-0 text-sky-mid" />
@@ -56,6 +56,7 @@ import Panel from '@/components/Panel.vue'
 import Facts from '@/components/Facts.vue'
 import Btn from '@/components/Btn.vue'
 import Initials from '@/components/Initials.vue'
+import InstallPanel from '@/components/InstallPanel.vue'
 import { post } from '@/api'
 import { lang, setLanguage, t } from '@/i18n'
 import { setTheme, themeMode } from '@/theme'

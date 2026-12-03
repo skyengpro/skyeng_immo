@@ -5,6 +5,7 @@ Everything is created inside the test transaction and rolled back.
 """
 
 import base64
+import calendar
 
 import frappe
 from frappe.tests import IntegrationTestCase
@@ -363,10 +364,10 @@ class TestSkyImmo(IntegrationTestCase):
 		unit = _property("A4", self.landlord_a, parent=self.building_a)
 		lease = _lease(unit, tenant, self.item)
 		start = getdate(frappe.db.get_value("Lease", lease, "start_date"))
-		this_month = get_first_day(today())
 		doc = frappe.get_doc("Lease", lease)
-		period = get_first_day(start)
-		while period <= this_month:
+		# PropMS starts each period on the lease start day, not on the 1st of the month.
+		period = start
+		while period <= getdate(today()):
 			invoice = _invoice(tenant, lease, self.item, self.income, due_days=-1)
 			_pay(invoice)
 			doc.append(
@@ -387,7 +388,65 @@ class TestSkyImmo(IntegrationTestCase):
 		home = api.get_tenant_home()
 		self.assertEqual(home["balanceDue"], 0)
 		self.assertEqual(home["next"]["kind"], "schedule")
-		self.assertEqual(home["next"]["line"]["periodStart"], str(add_months(this_month, 1)))
+		self.assertEqual(home["next"]["line"]["periodStart"], str(period))
+
+	def test_schedule_shows_each_propms_row_once_and_prorates_a_short_last_period(self):
+		"""Regression: a lease starting on the 2nd showed every month twice (rows on the 2nd,
+		projections on the 1st). Its end date is inclusive: 6 months and 1 day bills 1/30 of a month last."""
+		frappe.db.savepoint("schedule_rows")
+		self.addCleanup(frappe.db.rollback, save_point="schedule_rows")
+		tenant = _customer("Tenant 5")
+		unit = _property("A5", self.landlord_a, parent=self.building_a)
+		lease = _lease(unit, tenant, self.item)
+		start = getdate(add_days(get_first_day(today()), 1))
+		end = getdate(add_months(start, 6))
+		doc = frappe.get_doc("Lease", lease)
+		doc.start_date, doc.end_date = start, end
+		# The first three rows, as PropMS writes them before projecting is needed.
+		for n in range(3):
+			period = getdate(add_months(start, n))
+			doc.append(
+				"lease_invoice_schedule",
+				{"schedule_start_date": period, "date_to_invoice": period, "lease_item": self.item, "qty": 1, "rate": 100000},
+			)
+		doc.save(ignore_permissions=True)
+
+		self.as_user(self.user_a)
+		lines = api.get_lease(lease)["schedule"]
+		self.assertEqual([line["periodStart"] for line in lines], [str(add_months(start, n)) for n in range(7)])
+		self.assertEqual(lines[0]["periodEnd"], str(add_days(add_months(start, 1), -1)))
+		self.assertEqual([line["amount"] for line in lines[:6]], [100000] * 6)
+		self.assertEqual(lines[-1]["periodEnd"], str(end))
+		days_in_month = calendar.monthrange(end.year, end.month)[1]
+		self.assertEqual(lines[-1]["amount"], round(100000 / days_in_month, 2))
+
+	def test_lease_follows_the_frequency_of_its_items(self):
+		"""Regression: PropMS bills on each Lease Item's frequency; the Lease's own field stays "Monthly"."""
+		frappe.db.savepoint("item_frequency")
+		self.addCleanup(frappe.db.rollback, save_point="item_frequency")
+		tenant = _customer("Tenant 6")
+		unit = _property("A6", self.landlord_a, parent=self.building_a)
+		lease = _lease(unit, tenant, self.item)
+		start = getdate(add_days(get_first_day(today()), 1))
+		doc = frappe.get_doc("Lease", lease)
+		doc.start_date, doc.end_date = start, getdate(add_days(add_months(start, 12), -1))
+		doc.lease_item[0].frequency = "6 months"
+		# PropMS's first row covers 6 months (qty 6); the second period is still to be written.
+		doc.append(
+			"lease_invoice_schedule",
+			{"schedule_start_date": start, "date_to_invoice": start, "lease_item": self.item, "qty": 6, "rate": 100000},
+		)
+		doc.save(ignore_permissions=True)
+		self.assertEqual(frappe.db.get_value("Lease", lease, "frequency"), "Monthly")
+
+		self.as_user(self.user_a)
+		detail = api.get_lease(lease)
+		self.assertEqual(detail["frequency"], "semiannual")
+		self.assertEqual(detail["amountPerPeriod"], 600000)
+		lines = detail["schedule"]
+		self.assertEqual([line["periodStart"] for line in lines], [str(start), str(add_months(start, 6))])
+		self.assertEqual(lines[0]["periodEnd"], str(add_days(add_months(start, 6), -1)))
+		self.assertEqual([line["amount"] for line in lines], [600000, 600000])
 
 	def test_maintenance_request_with_photos(self):
 		self.as_user(self.user_t1)

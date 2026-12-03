@@ -196,7 +196,7 @@ def _property_summary(prop, current_lease, items, tenants, on) -> dict:
 		status = "available"
 
 	if current_lease:
-		key, _months = data.frequency_of(current_lease.frequency)
+		key, _months = data.lease_frequency(current_lease, items)
 		rent = {"amount": data.amount_per_period(current_lease, items), "frequency": key}
 	else:
 		rent = {"amount": flt(prop.rent), "frequency": "monthly"}
@@ -446,7 +446,7 @@ def get_lease(name: str) -> dict:
 		{**_invoice_filters(scope), "lease": name}, {name: lease.property}, props, on
 	)
 	by_id = {invoice["id"]: invoice for invoice in invoices}
-	_key, months = data.frequency_of(lease.frequency)
+	_key, months = data.lease_frequency(lease, items)
 	labels = data.item_names(item.lease_item for item in items)
 
 	tenant_contact = {}
