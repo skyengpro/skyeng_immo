@@ -407,13 +407,21 @@ class TestSkyImmo(IntegrationTestCase):
 			period = getdate(add_months(start, n))
 			doc.append(
 				"lease_invoice_schedule",
-				{"schedule_start_date": period, "date_to_invoice": period, "lease_item": self.item, "qty": 1, "rate": 100000},
+				{
+					"schedule_start_date": period,
+					"date_to_invoice": period,
+					"lease_item": self.item,
+					"qty": 1,
+					"rate": 100000,
+				},
 			)
 		doc.save(ignore_permissions=True)
 
 		self.as_user(self.user_a)
 		lines = api.get_lease(lease)["schedule"]
-		self.assertEqual([line["periodStart"] for line in lines], [str(add_months(start, n)) for n in range(7)])
+		self.assertEqual(
+			[line["periodStart"] for line in lines], [str(add_months(start, n)) for n in range(7)]
+		)
 		self.assertEqual(lines[0]["periodEnd"], str(add_days(add_months(start, 1), -1)))
 		self.assertEqual([line["amount"] for line in lines[:6]], [100000] * 6)
 		self.assertEqual(lines[-1]["periodEnd"], str(end))
@@ -434,7 +442,13 @@ class TestSkyImmo(IntegrationTestCase):
 		# PropMS's first row covers 6 months (qty 6); the second period is still to be written.
 		doc.append(
 			"lease_invoice_schedule",
-			{"schedule_start_date": start, "date_to_invoice": start, "lease_item": self.item, "qty": 6, "rate": 100000},
+			{
+				"schedule_start_date": start,
+				"date_to_invoice": start,
+				"lease_item": self.item,
+				"qty": 6,
+				"rate": 100000,
+			},
 		)
 		doc.save(ignore_permissions=True)
 		self.assertEqual(frappe.db.get_value("Lease", lease, "frequency"), "Monthly")

@@ -354,7 +354,15 @@ def schedule_lines(
 	rows = frappe.get_all(
 		"Lease Invoice Schedule",
 		filters={"parent": lease.name, "parenttype": "Lease"},
-		fields=["name", "lease_item", "schedule_start_date", "date_to_invoice", "qty", "rate", "invoice_number"],
+		fields=[
+			"name",
+			"lease_item",
+			"schedule_start_date",
+			"date_to_invoice",
+			"qty",
+			"rate",
+			"invoice_number",
+		],
 		order_by="schedule_start_date asc, idx asc",
 		ignore_permissions=True,
 	)
