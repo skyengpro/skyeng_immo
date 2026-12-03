@@ -1,14 +1,7 @@
 import frappe
-from frappe.translate import get_all_translations
 from frappe.utils.print_format import download_pdf
 
 from skyeng_immo import access
-
-
-@frappe.whitelist(methods=["GET"])
-def get_translations() -> dict[str, str]:
-	"""Site translations in the signed-in user's language, for the frontend's __()."""
-	return get_all_translations(frappe.local.lang)
 
 
 @frappe.whitelist(methods=["GET"])

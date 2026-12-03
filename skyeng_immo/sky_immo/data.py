@@ -5,12 +5,13 @@ through :func:`skyeng_immo.access.get_scope`. Reads use ``ignore_permissions``
 because landlords and tenants have no doctype permission at all.
 """
 
+import math
 from collections import defaultdict
 from datetime import date
 
 import frappe
 from frappe.query_builder import DocType
-from frappe.utils import add_months, date_diff, flt, get_first_day, get_last_day, getdate, today
+from frappe.utils import add_days, add_months, date_diff, flt, get_first_day, getdate, today
 
 # PropMS frequency → app key, and its length in months.
 FREQUENCIES = {
@@ -274,16 +275,27 @@ def item_names(codes) -> dict[str, str]:
 	}
 
 
+def lease_frequency(lease: frappe._dict, items: list[frappe._dict]) -> tuple[str, int]:
+	"""How often the lease is paid: the frequency set on its Lease Items, as PropMS bills them.
+
+	The Lease's own frequency field is not what PropMS schedules from, so it is only the fallback
+	for a lease with no item. With items on different frequencies, the first one (the rent) speaks."""
+	for item in sorted(items, key=lambda item: item.idx or 0):
+		if item.frequency:
+			return frequency_of(item.frequency)
+	return frequency_of(lease.frequency)
+
+
 def amount_per_period(lease: frappe._dict, items: list[frappe._dict]) -> float:
 	"""Lease Item amounts are monthly in PropMS; one period covers ``months`` of them."""
-	_key, months = frequency_of(lease.frequency)
+	_key, months = lease_frequency(lease, items)
 	return sum(flt(item.amount) for item in items) * months
 
 
 def lease_summary(
 	lease: frappe._dict, items: list[frappe._dict], tenants: dict, props: dict, on: date
 ) -> dict:
-	key, _months = frequency_of(lease.frequency)
+	key, _months = lease_frequency(lease, items)
 	return {
 		"id": lease.name,
 		"status": lease_status(lease, on),
@@ -311,60 +323,95 @@ def deposit(lease: frappe._dict) -> dict | None:
 	}
 
 
+def period_end_of(start: date, months: int, lease_end: date | None) -> date:
+	"""The day before the next period starts, as PropMS counts it, cut at the (inclusive) lease end."""
+	period_end = getdate(add_days(add_months(start, months), -1))
+	return min(period_end, lease_end) if lease_end else period_end
+
+
+def billed_qty(start: date, months: int, lease_end: date | None) -> float:
+	"""Months billed for a period: ``months``, or fewer for a last period cut short by the lease end.
+
+	Uses PropMS's own proration so a projected period matches the row PropMS will write."""
+	if not lease_end or getdate(add_days(add_months(start, months), -1)) <= lease_end:
+		return float(months)
+	from propms.auto_custom import getDateMonthDiff
+
+	return flt(getDateMonthDiff(start, lease_end, 1))
+
+
 def schedule_lines(
 	lease: frappe._dict, items: list[frappe._dict], invoices: dict[str, dict], on: date
 ) -> list[dict]:
 	"""Rent schedule: PropMS schedule rows, then the periods still to come until the lease ends.
 
-	PropMS only writes schedule rows up to next month. The tenant wants to see
-	the whole lease, so later periods are projected from the lease items and
-	shown as "upcoming"; they have no invoice yet.
+	PropMS may write schedule rows only part of the way. The tenant wants to see the whole lease,
+	so later periods are projected from the lease items and shown as "upcoming"; they have no
+	invoice yet. Each item keeps its own frequency (monthly, every 6 months...), as in PropMS.
 	"""
-	_key, months = frequency_of(lease.frequency)
 	end = getdate(lease.end_date) if lease.end_date else None
 
 	rows = frappe.get_all(
 		"Lease Invoice Schedule",
 		filters={"parent": lease.name, "parenttype": "Lease"},
-		fields=["name", "schedule_start_date", "date_to_invoice", "qty", "rate", "invoice_number"],
+		fields=[
+			"name",
+			"lease_item",
+			"schedule_start_date",
+			"date_to_invoice",
+			"qty",
+			"rate",
+			"invoice_number",
+		],
 		order_by="schedule_start_date asc, idx asc",
 		ignore_permissions=True,
 	)
 	periods: dict[date, dict] = {}
+
+	def add(start: date, period_end: date, amount: float, line_id: str, invoice: str | None = None):
+		line = periods.setdefault(
+			start, {"start": start, "end": period_end, "amount": 0.0, "invoices": [], "id": line_id}
+		)
+		line["end"] = max(line["end"], period_end)
+		line["amount"] += amount
+		if invoice and invoice not in line["invoices"]:
+			line["invoices"].append(invoice)
+
+	# Where each item's PropMS rows stop: its projections carry on from the day after.
+	next_start: dict[str, date] = {}
 	for row in rows:
 		start = getdate(row.schedule_start_date or row.date_to_invoice)
 		if not start:
 			continue
-		line = periods.setdefault(start, {"start": start, "amount": 0.0, "invoices": [], "id": row.name})
-		line["amount"] += flt(row.qty) * flt(row.rate)
-		if row.invoice_number and row.invoice_number not in line["invoices"]:
-			line["invoices"].append(row.invoice_number)
+		# qty is the number of months the row bills (6 for "6 months", a fraction for a short last one)
+		period_end = period_end_of(start, max(1, math.ceil(flt(row.qty))), end)
+		add(start, period_end, flt(row.qty) * flt(row.rate), row.name, row.invoice_number)
+		following = getdate(add_days(period_end, 1))
+		next_start[row.lease_item] = max(next_start.get(row.lease_item, following), following)
 
-	# Projected periods, aligned like PropMS: first day of the month, one step per period.
-	per_period = amount_per_period(lease, items)
-	if lease.start_date and per_period:
-		cursor = get_first_day(lease.start_date)
+	if lease.start_date:
 		this_month = get_first_day(on)
-		guard = 0
-		while (end is None or cursor <= end) and guard < 240:
-			if cursor >= this_month and cursor not in periods:
-				periods[cursor] = {
-					"start": cursor,
-					"amount": per_period,
-					"invoices": [],
-					"id": f"{lease.name}:{cursor}",
-				}
-			if end is None and cursor > add_months(on, 12):
-				break
-			cursor = getdate(add_months(cursor, months))
-			guard += 1
+		for item in items:
+			if not flt(item.amount):
+				continue
+			_key, months = frequency_of(item.frequency or lease.frequency)
+			anchor = next_start.get(item.lease_item, getdate(lease.start_date))
+			for n in range(240):
+				# from the anchor each time: stepping from the previous date drifts after a 29th-31st
+				cursor = getdate(add_months(anchor, n * months))
+				if end and cursor > end:
+					break
+				period_end = period_end_of(cursor, months, end)
+				if period_end >= this_month:
+					qty = billed_qty(cursor, months, end)
+					add(cursor, period_end, flt(item.amount) * qty, f"{lease.name}:{cursor}")
+				if end is None and cursor > add_months(on, 12):
+					break
 
 	lines = []
 	for start in sorted(periods):
 		line = periods[start]
-		period_end = getdate(get_last_day(add_months(start, months - 1)))
-		if end and period_end > end:
-			period_end = end
+		period_end = line["end"]
 		linked = [invoices[name] for name in line["invoices"] if name in invoices]
 		if line["invoices"] and not linked:
 			# Invoiced, but not to this user (another payer): neither theirs nor "upcoming".
@@ -384,7 +431,8 @@ def schedule_lines(
 				else "due"
 			)
 		else:
-			outstanding, amount, due = line["amount"], line["amount"], iso(start)
+			amount = flt(line["amount"], 2)  # qty is a fraction for a short last period
+			outstanding, due = amount, iso(start)
 			status = "upcoming"
 		lines.append(
 			{

@@ -1,3 +1,4 @@
+from email import message_from_string
 from itertools import count
 
 import frappe
@@ -62,9 +63,19 @@ def make_outgoing_account() -> None:
 
 
 def sent_to(email: str) -> list[str]:
-	"""Messages queued for `email`."""
+	"""Text of the messages queued for `email`, decoded from the stored MIME."""
 	queues = frappe.get_all("Email Queue Recipient", filters={"recipient": email}, pluck="parent")
-	return [frappe.db.get_value("Email Queue", q, "message") for q in queues]
+	return [decoded_text(frappe.db.get_value("Email Queue", q, "message")) for q in queues]
+
+
+def decoded_text(raw: str) -> str:
+	"""All text parts joined. The raw message is quoted-printable, which folds long lines
+	(a link can be split by `=\r\n` wherever the site URL's length puts the fold)."""
+	return "\n".join(
+		part.get_payload(decode=True).decode(part.get_content_charset() or "utf-8")
+		for part in message_from_string(raw).walk()
+		if part.get_content_maintype() == "text"
+	)
 
 
 class TestInvitation(IntegrationTestCase):

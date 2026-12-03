@@ -5,6 +5,8 @@ import { computed, reactive } from 'vue'
 
 const standalone = () => window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true
 const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+// Safari on a Mac never sends the offer either: since Safari 17 it is File > Add to Dock.
+const macSafari = !ios && /macintosh/i.test(navigator.userAgent) && /safari/i.test(navigator.userAgent) && !/chrome|chromium|crios|edg|firefox|fxios|opr/i.test(navigator.userAgent)
 const KEY = 'sky_immo.install.dismissed'
 
 export const install = reactive({
@@ -18,6 +20,7 @@ export const install = reactive({
     }
   })(),
   ios,
+  macSafari,
 })
 
 window.addEventListener('beforeinstallprompt', (e) => {
@@ -27,6 +30,9 @@ window.addEventListener('beforeinstallprompt', (e) => {
 window.addEventListener('appinstalled', () => Object.assign(install, { installed: true, offer: null }))
 
 export const showInstall = computed(() => !install.installed && (install.offer || install.ios) && !install.dismissed)
+
+// The settings page always offers it until the app is installed, even after the banner was closed.
+export const canInstall = computed(() => !install.installed)
 
 export async function installApp() {
   const offer = install.offer
