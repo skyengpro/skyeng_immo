@@ -1,0 +1,9 @@
+[
+ {
+  "doctype": "Email Template",
+  "name": "Sky Immo account invitation",
+  "subject": "Welcome to Sky-immo",
+  "use_html": 1,
+  "response_html": "<div style=\"margin:0;background:#f5f4ef;padding:32px 16px;color:#101b2a;font-family:Arial,sans-serif\">\n  <table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" style=\"margin:0 auto;max-width:560px;border-collapse:collapse\">\n    <tr><td style=\"padding:28px 32px;background:#0f3357;color:#ffffff\">\n      <div style=\"font-family:Georgia,serif;font-size:30px;line-height:1.1\">Sky-immo</div>\n      <div style=\"margin-top:8px;font-size:13px;color:#a9d4f7\">Your home, clear as the sky.</div>\n    </td></tr>\n    <tr><td style=\"background:#ffffff;padding:34px 32px 38px\">\n      <h1 style=\"margin:0;font-family:Georgia,serif;font-size:30px;font-weight:normal;line-height:1.2\">Welcome, {{ first_name | default('there', true) }}</h1>\n      <p style=\"margin:18px 0 0;font-size:16px;line-height:1.55;color:#3f4a59\">Your Sky-immo account is ready. Choose a password to follow your home, properties and payments.</p>\n      <p style=\"margin:28px 0\"><a href=\"{{ link }}\" style=\"display:inline-block;border-radius:10px;background:#123b63;padding:13px 20px;color:#ffffff;font-size:15px;font-weight:bold;text-decoration:none\">Choose my password</a></p>\n      <p style=\"margin:0;font-size:13px;line-height:1.5;color:#636d7a\">If you were not expecting this invitation, you can safely ignore this email.</p>\n    </td></tr>\n  </table>\n</div>"
+ }
+]

@@ -85,8 +85,9 @@ The owner is always set on every property, even when it is the customer's own co
 Staff invite a person from the desk: they open the Customer and click **Invite to Sky-immo**.
 
 - **Who can invite:** System Manager and Property Manager. A Property Manager also needs a role that can read Customer, such as Sales User, because PropMS gives them no access to it.
-- **What the Customer needs:** an email address on the primary contact, and at least one property owned (a unit without an owner takes the owner of its nearest parent) or one active lease. The site also needs an outgoing email account.
-- **What happens:** the user is created, or reused if the email already has one, and added to the Customer's Portal Users. They get Landlord if the Customer owns a property and Tenant if the Customer has an active lease. They receive an email with a link to choose a password, and the app opens after sign-in.
+- **What the Customer needs:** an email address on the primary contact and an outgoing email account. When no Sky Immo role is selected, they also need at least one property owned (a unit without an owner takes the owner of its nearest parent) or one active lease.
+- **Role:** the optional **Sky Immo role** field on the Customer can be set to Landlord or Tenant before inviting. That selected role is assigned even if the property or lease is created later. When it is blank, the app keeps the normal rule: Landlord if the Customer owns a property and Tenant if the Customer has an active lease.
+- **What happens:** the user is created, or reused if the email already has one, and added to the Customer's Portal Users. They receive a Sky Immo invitation email with a link to choose a password in the app, and the app opens after sign-in.
 - **What does not happen:** the ERPNext Customer role is not given, so the ERPNext portal stays closed to them. A disabled user is refused until staff enable them. A staff member keeps their desk access and their default app.
 - **Inviting again:** sends a new link and changes nothing else.
 

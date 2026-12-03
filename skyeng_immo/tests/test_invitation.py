@@ -91,7 +91,7 @@ class TestInvitation(IntegrationTestCase):
 				self.assertEqual(self.invite(customer)["roles"], roles)
 				self.assertTrue(set(roles) <= set(frappe.get_roles(email)))
 
-	def test_new_user_is_linked_scoped_and_emailed_a_password_link(self):
+	def test_new_user_is_linked_scoped_and_emailed_a_sky_immo_password_link(self):
 		customer, email = make_invitee(owns=True)
 		result = self.invite(customer)
 
@@ -107,7 +107,52 @@ class TestInvitation(IntegrationTestCase):
 
 		messages = sent_to(email)
 		self.assertEqual(len(messages), 1)
-		self.assertIn("/update-password?key=", messages[0])
+		self.assertIn("Sky-immo", messages[0])
+		self.assertIn("Your Sky-immo account is ready.", messages[0])
+		self.assertIn("/sky-immo/choisir-mot-de-passe?key=", messages[0])
+
+	def test_selected_role_invites_a_customer_before_their_property_or_lease_is_created(self):
+		customer, email = make_invitee()
+		frappe.db.set_value("Customer", customer, "sky_immo_role", "Tenant")
+
+		result = self.invite(customer)
+
+		self.assertEqual(result["roles"], ["Tenant"])
+		self.assertIn("Tenant", frappe.get_roles(email))
+
+	def test_role_chosen_at_invitation_is_saved_on_a_customer_with_no_property_or_lease(self):
+		customer, email = make_invitee()
+
+		with self.set_user(INVITER):
+			result = invite_customer(customer, role="Landlord")
+
+		self.assertEqual(result["roles"], ["Landlord"])
+		self.assertTrue(result["created"])
+		self.assertIn("Landlord", frappe.get_roles(email))
+		self.assertEqual(frappe.db.get_value("Customer", customer, "sky_immo_role"), "Landlord")
+		self.assertEqual(len(sent_to(email)), 1)
+
+	def test_role_chosen_at_invitation_must_be_an_app_role(self):
+		customer, email = make_invitee()
+
+		with self.set_user(INVITER), self.assertRaises(frappe.ValidationError):
+			invite_customer(customer, role="System Manager")
+		self.assertFalse(frappe.db.exists("User", email))
+
+	def test_role_chosen_at_invitation_needs_write_access_to_the_customer(self):
+		customer, email = make_invitee()
+		# Accounts User reads Customer but cannot write it.
+		reader = make_user("_test_immo_invite_reader@example.com", ["Property Manager", "Accounts User"])
+
+		with self.set_user(reader), self.assertRaises(frappe.PermissionError):
+			invite_customer(customer, role="Tenant")
+		self.assertFalse(frappe.db.get_value("Customer", customer, "sky_immo_role"))
+		self.assertFalse(frappe.db.exists("User", email))
+
+	def test_role_is_inferred_when_customer_has_no_selected_role(self):
+		customer, _ = make_invitee(owns=True)
+
+		self.assertEqual(self.invite(customer)["roles"], ["Landlord"])
 
 	def test_existing_user_is_reused_and_keeps_their_roles(self):
 		customer, email = make_invitee(owns=True)
@@ -131,10 +176,10 @@ class TestInvitation(IntegrationTestCase):
 		self.assertEqual(user.user_type, "System User")
 		self.assertFalse(user.default_app)
 
-	def test_refused_without_email_or_without_property_and_lease(self):
+	def test_refused_without_email_or_without_any_role(self):
 		cases = {
 			"no email": (make_invitee(owns=True, email=None)[0], "no email address"),
-			"nothing owned or rented": (make_invitee()[0], "owns no property and has no active lease"),
+			"nothing owned, rented or chosen": (make_invitee()[0], "Choose a Sky Immo role"),
 		}
 		for label, (customer, message) in cases.items():
 			with self.subTest(case=label):
