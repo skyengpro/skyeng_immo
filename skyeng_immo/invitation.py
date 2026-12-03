@@ -18,8 +18,11 @@ CUSTOMER_ROLE_FIELD = "sky_immo_role"
 
 
 @frappe.whitelist(methods=["POST"])
-def invite_customer(customer: str) -> dict:
-	"""Create or reuse the user of `customer`, link them and email a link to set a password."""
+def invite_customer(customer: str, role: str | None = None) -> dict:
+	"""Create or reuse the user of `customer`, link them and email a link to set a password.
+
+	A `role` given here is saved on the Customer first, so no property or lease is needed yet.
+	"""
 	frappe.only_for(MANAGER_ROLES)
 	frappe.has_permission("Customer", "read", doc=customer, throw=True)
 
@@ -32,9 +35,16 @@ def invite_customer(customer: str) -> dict:
 			_("Customer {0} has no email address. Add one to their primary contact.").format(customer)
 		)
 
+	if role:
+		set_selected_role(customer, role)
+
 	roles = get_app_roles(customer)
 	if not roles:
-		frappe.throw(_("Customer {0} owns no property and has no active lease.").format(customer))
+		frappe.throw(
+			_(
+				"Choose a Sky Immo role for customer {0}, or give them a property or an active lease first."
+			).format(customer)
+		)
 
 	user, created = get_or_create_user(
 		email, frappe.db.get_value("Customer", customer, "customer_name"), roles
@@ -84,9 +94,20 @@ def get_selected_role(customer: str) -> str | None:
 	role = frappe.db.get_value("Customer", customer, CUSTOMER_ROLE_FIELD)
 	if not role:
 		return None
+	validate_role(role)
+	return role
+
+
+def set_selected_role(customer: str, role: str) -> None:
+	"""Store `role` on the Customer, which needs write access to it."""
+	validate_role(role)
+	frappe.has_permission("Customer", "write", doc=customer, throw=True)
+	frappe.db.set_value("Customer", customer, CUSTOMER_ROLE_FIELD, role)
+
+
+def validate_role(role: str) -> None:
 	if role not in {LANDLORD, TENANT}:
 		frappe.throw(_("Invalid Sky Immo role."))
-	return role
 
 
 def get_or_create_user(email: str, full_name: str, roles: list[str]):

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: SkyEng Immo VERSION\n"
 "Report-Msgid-Bugs-To: contact@skyengpro.com\n"
-"POT-Creation-Date: 2026-12-02 15:36+0000\n"
+"POT-Creation-Date: 2026-12-02 23:41+0000\n"
 "PO-Revision-Date: 2026-11-17 11:51+0000\n"
 "Last-Translator: contact@skyengpro.com\n"
 "Language: fr\n"
@@ -16,11 +16,11 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.16.0\n"
 
 #. Option for the 'Operating mode' (Select) field in DocType 'Sky Immo
 #. Settings'
-#: skyeng_immo/immobilier/doctype/sky_immo_settings/sky_immo_settings.json:15
+#: skyeng_immo/immobilier/doctype/sky_immo_settings/sky_immo_settings.json
 msgid "A customer owns an instance"
 msgstr "Un client possède une instance"
 
@@ -29,11 +29,11 @@ msgid "A customer owns this instance"
 msgstr "Un client possède cette instance"
 
 #. Option for the 'Statut' (Select) field in DocType 'Visitor Log'
-#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json:42
+#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json
 msgid "A l'interieur"
 msgstr ""
 
-#: skyeng_immo/sky_immo/validation.py:36
+#: skyeng_immo/sky_immo/validation.py:35
 #, python-brace-format
 msgid "A lease has a single tenant: Customer ({0}) and Lease Customer ({1}) must be the same."
 msgstr "Un bail a un seul locataire : Client ({0}) et Client du bail ({1}) doivent être identiques."
@@ -43,13 +43,13 @@ msgid "A request can be marked as completed only while it is in progress."
 msgstr "Une demande ne peut être marquée terminée que lorsqu'elle est en cours."
 
 #. Option for the 'Type de piece' (Select) field in DocType 'Occupant'
-#: skyeng_immo/immobilier/doctype/occupant/occupant.json:59
+#: skyeng_immo/immobilier/doctype/occupant/occupant.json
 msgid "Acte de naissance"
 msgstr ""
 
 #. Option for the 'Statut' (Select) field in DocType 'Occupant'
 #. Label of the is_active (Check) field in DocType 'Vehicle'
-#: skyeng_immo/immobilier/doctype/occupant/occupant.json:54
+#: skyeng_immo/immobilier/doctype/occupant/occupant.json
 #: skyeng_immo/immobilier/doctype/vehicle/vehicle.json
 msgid "Actif"
 msgstr ""
@@ -60,7 +60,7 @@ msgid "Administratif"
 msgstr ""
 
 #. Label of the guard_on_duty (Data) field in DocType 'Visitor Log'
-#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json:60
+#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json
 msgid "Agent de garde"
 msgstr ""
 
@@ -98,30 +98,30 @@ msgstr ""
 #. Option for the 'Qualite' (Select) field in DocType 'Occupant'
 #. Option for the 'Type' (Select) field in DocType 'Vehicle'
 #. Option for the 'Motif' (Select) field in DocType 'Visitor Log'
-#: skyeng_immo/immobilier/doctype/occupant/occupant.json:46
+#: skyeng_immo/immobilier/doctype/occupant/occupant.json
 #: skyeng_immo/immobilier/doctype/vehicle/vehicle.json
-#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json:53
+#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json
 msgid "Autre"
 msgstr ""
 
 #. Option for the 'Sky Immo status' (Select) field in DocType 'Issue'
-#: skyeng_immo/fixtures/custom_field.json:21
+#: skyeng_immo/fixtures/custom_field.json
 msgid "Awaiting approval"
 msgstr "En attente d'approbation"
 
 #. Option for the 'Type de piece' (Select) field in DocType 'Visitor Log'
-#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json:46
+#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json
 msgid "Badge entreprise"
 msgstr ""
 
 #. Label of the badge_number (Data) field in DocType 'Visitor Log'
-#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json:49
+#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json
 msgid "Badge remis"
 msgstr ""
 
 #. Label of the lease (Link) field in DocType 'Occupant'
 #. Label of the lease (Link) field in DocType 'Parking Space'
-#: skyeng_immo/immobilier/doctype/occupant/occupant.json:51
+#: skyeng_immo/immobilier/doctype/occupant/occupant.json
 #: skyeng_immo/immobilier/doctype/parking_space/parking_space.json
 msgid "Bail"
 msgstr ""
@@ -133,8 +133,8 @@ msgstr ""
 
 #. Option for the 'Type de piece' (Select) field in DocType 'Occupant'
 #. Option for the 'Type de piece' (Select) field in DocType 'Visitor Log'
-#: skyeng_immo/immobilier/doctype/occupant/occupant.json:59
-#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json:46
+#: skyeng_immo/immobilier/doctype/occupant/occupant.json
+#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json
 msgid "CNI"
 msgstr ""
 
@@ -144,39 +144,43 @@ msgid "Calcule a partir de l'attribution."
 msgstr ""
 
 #. Description of the 'Statut' (Select) field in DocType 'Occupant'
-#: skyeng_immo/immobilier/doctype/occupant/occupant.json:56
+#: skyeng_immo/immobilier/doctype/occupant/occupant.json
 msgid "Calcule a partir de la date de sortie."
 msgstr ""
 
 #. Option for the 'Type de piece' (Select) field in DocType 'Occupant'
 #. Option for the 'Type de piece' (Select) field in DocType 'Visitor Log'
-#: skyeng_immo/immobilier/doctype/occupant/occupant.json:59
-#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json:46
+#: skyeng_immo/immobilier/doctype/occupant/occupant.json
+#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json
 msgid "Carte de sejour"
 msgstr ""
 
+#: skyeng_immo/invitation.py:44
+msgid "Choose a Sky Immo role for customer {0}, or give them a property or an active lease first."
+msgstr "Choisissez un rôle Sky Immo pour le client {0}, ou attribuez-lui d'abord un bien ou un bail actif."
+
 #. Option for the 'Qualite' (Select) field in DocType 'Occupant'
-#: skyeng_immo/immobilier/doctype/occupant/occupant.json:46
+#: skyeng_immo/immobilier/doctype/occupant/occupant.json
 msgid "Colocataire"
 msgstr ""
 
 #. Option for the 'Motif' (Select) field in DocType 'Visitor Log'
-#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json:53
+#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json
 msgid "Commercial"
 msgstr ""
 
 #. Option for the 'Sky Immo status' (Select) field in DocType 'Issue'
-#: skyeng_immo/fixtures/custom_field.json:21
+#: skyeng_immo/fixtures/custom_field.json
 msgid "Completed"
 msgstr ""
 
 #. Option for the 'Qualite' (Select) field in DocType 'Occupant'
-#: skyeng_immo/immobilier/doctype/occupant/occupant.json:46
+#: skyeng_immo/immobilier/doctype/occupant/occupant.json
 msgid "Conjoint(e)"
 msgstr ""
 
 #. Label of the section_personal (Section Break) field in DocType 'Occupant'
-#: skyeng_immo/immobilier/doctype/occupant/occupant.json:64
+#: skyeng_immo/immobilier/doctype/occupant/occupant.json
 msgid "Coordonnees"
 msgstr ""
 
@@ -190,43 +194,38 @@ msgstr ""
 msgid "Couverte"
 msgstr ""
 
-#: skyeng_immo/invitation.py:33
+#: skyeng_immo/invitation.py:35
 #, python-brace-format
 msgid "Customer {0} has no email address. Add one to their primary contact."
 msgstr "Le client {0} n'a pas d'adresse e-mail. Ajoutez-en une à son contact principal."
 
-#: skyeng_immo/invitation.py:28
+#: skyeng_immo/invitation.py:30
 #, python-brace-format
 msgid "Customer {0} is disabled."
 msgstr "Le client {0} est désactivé."
 
-#: skyeng_immo/invitation.py:38
-#, python-brace-format
-msgid "Customer {0} owns no property and has no active lease."
-msgstr "Le client {0} ne possède aucun bien et n'a aucun bail actif."
-
 #. Label of the move_in_date (Date) field in DocType 'Occupant'
-#: skyeng_immo/immobilier/doctype/occupant/occupant.json:71
+#: skyeng_immo/immobilier/doctype/occupant/occupant.json
 msgid "Date d'entree"
 msgstr ""
 
 #. Label of the date_of_birth (Date) field in DocType 'Occupant'
-#: skyeng_immo/immobilier/doctype/occupant/occupant.json:65
+#: skyeng_immo/immobilier/doctype/occupant/occupant.json
 msgid "Date de naissance"
 msgstr ""
 
 #. Label of the move_out_date (Date) field in DocType 'Occupant'
-#: skyeng_immo/immobilier/doctype/occupant/occupant.json:73
+#: skyeng_immo/immobilier/doctype/occupant/occupant.json
 msgid "Date de sortie"
 msgstr ""
 
 #. Label of the sky_immo_decided_by (Link) field in DocType 'Issue'
-#: skyeng_immo/fixtures/custom_field.json:52
+#: skyeng_immo/fixtures/custom_field.json
 msgid "Decided by"
 msgstr "Décidé par"
 
 #. Label of the sky_immo_decided_on (Datetime) field in DocType 'Issue'
-#: skyeng_immo/fixtures/custom_field.json:66
+#: skyeng_immo/fixtures/custom_field.json
 msgid "Decided on"
 msgstr "Décidé le"
 
@@ -241,27 +240,27 @@ msgid "Description missing"
 msgstr "Description manquante"
 
 #. Label of the duration_minutes (Int) field in DocType 'Visitor Log'
-#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json:58
+#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json
 msgid "Duree (minutes)"
 msgstr ""
 
 #. Label of the email (Data) field in DocType 'Occupant'
-#: skyeng_immo/immobilier/doctype/occupant/occupant.json:69
+#: skyeng_immo/immobilier/doctype/occupant/occupant.json
 msgid "Email"
 msgstr ""
 
 #. Option for the 'Qualite' (Select) field in DocType 'Occupant'
-#: skyeng_immo/immobilier/doctype/occupant/occupant.json:46
+#: skyeng_immo/immobilier/doctype/occupant/occupant.json
 msgid "Employe(e) de maison"
 msgstr ""
 
 #. Option for the 'Qualite' (Select) field in DocType 'Occupant'
-#: skyeng_immo/immobilier/doctype/occupant/occupant.json:46
+#: skyeng_immo/immobilier/doctype/occupant/occupant.json
 msgid "Enfant"
 msgstr ""
 
 #. Label of the check_in (Datetime) field in DocType 'Visitor Log'
-#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json:55
+#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json
 msgid "Entree"
 msgstr ""
 
@@ -271,7 +270,7 @@ msgid "Expiration assurance"
 msgstr ""
 
 #. Label of the id_expiry (Date) field in DocType 'Occupant'
-#: skyeng_immo/immobilier/doctype/occupant/occupant.json:62
+#: skyeng_immo/immobilier/doctype/occupant/occupant.json
 msgid "Expiration de la piece"
 msgstr ""
 
@@ -281,15 +280,15 @@ msgid "Exterieur"
 msgstr ""
 
 #. Name of a role
-#: skyeng_immo/immobilier/doctype/occupant/occupant.json:92
+#: skyeng_immo/immobilier/doctype/occupant/occupant.json
 #: skyeng_immo/immobilier/doctype/parking_space/parking_space.json
 #: skyeng_immo/immobilier/doctype/vehicle/vehicle.json
-#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json:75
+#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json
 msgid "Gardien"
 msgstr ""
 
 #. Label of the section_guard (Section Break) field in DocType 'Visitor Log'
-#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json:59
+#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json
 msgid "Guerite"
 msgstr ""
 
@@ -299,19 +298,19 @@ msgid "Hors service"
 msgstr ""
 
 #. Label of the host_occupant (Link) field in DocType 'Visitor Log'
-#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json:40
+#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json
 msgid "Hote"
 msgstr ""
 
 #. Label of the section_identity (Section Break) field in DocType 'Visitor Log'
-#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json:44
+#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json
 msgid "Identite"
 msgstr ""
 
 #. Label of the plate_number (Data) field in DocType 'Vehicle'
 #. Label of the vehicle_plate (Data) field in DocType 'Visitor Log'
 #: skyeng_immo/immobilier/doctype/vehicle/vehicle.json
-#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json:50
+#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json
 msgid "Immatriculation"
 msgstr ""
 
@@ -321,15 +320,15 @@ msgid "Immeuble / site"
 msgstr ""
 
 #. Option for the 'Sky Immo status' (Select) field in DocType 'Issue'
-#: skyeng_immo/fixtures/custom_field.json:21
+#: skyeng_immo/fixtures/custom_field.json
 msgid "In progress"
 msgstr "En cours"
 
-#: skyeng_immo/invitation.py:86
+#: skyeng_immo/invitation.py:110
 msgid "Invalid Sky Immo role."
 msgstr "Rôle Sky Immo invalide."
 
-#: skyeng_immo/public/js/customer.js:16
+#: skyeng_immo/public/js/customer.js:36
 #, python-brace-format
 msgid "Invitation sent to {0}"
 msgstr "Invitation envoyée à {0}"
@@ -373,7 +372,7 @@ msgid "La sortie ({0}) precede l'entree ({1})."
 msgstr ""
 
 #. Option for the 'Sky Immo role' (Select) field in DocType 'Customer'
-#: skyeng_immo/fixtures/custom_field.json:9
+#: skyeng_immo/fixtures/custom_field.json
 msgid "Landlord"
 msgstr "Propriétaire"
 
@@ -383,23 +382,27 @@ msgstr "Propriétaire"
 msgid "Le bail {0} porte sur {1}, pas sur {2}."
 msgstr ""
 
+#: skyeng_immo/public/js/customer.js:22
+msgid "Leave empty to use their properties and active leases. A role lets you invite them before either exists."
+msgstr "Laissez vide pour utiliser ses biens et ses baux actifs. Un rôle permet de l'inviter avant qu'ils n'existent."
+
 #. Option for the 'Statut' (Select) field in DocType 'Parking Space'
 #: skyeng_immo/immobilier/doctype/parking_space/parking_space.json
 msgid "Libre"
 msgstr ""
 
 #. Option for the 'Motif' (Select) field in DocType 'Visitor Log'
-#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json:53
+#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json
 msgid "Livraison"
 msgstr ""
 
 #. Label of the customer (Link) field in DocType 'Occupant'
-#: skyeng_immo/immobilier/doctype/occupant/occupant.json:52
+#: skyeng_immo/immobilier/doctype/occupant/occupant.json
 msgid "Locataire de reference"
 msgstr ""
 
 #. Option for the 'Qualite' (Select) field in DocType 'Occupant'
-#: skyeng_immo/immobilier/doctype/occupant/occupant.json:46
+#: skyeng_immo/immobilier/doctype/occupant/occupant.json
 msgid "Locataire titulaire"
 msgstr ""
 
@@ -414,7 +417,7 @@ msgid "Marque"
 msgstr ""
 
 #. Description of the 'Owner's answer' (Small Text) field in DocType 'Issue'
-#: skyeng_immo/fixtures/custom_field.json:41
+#: skyeng_immo/fixtures/custom_field.json
 msgid "Message the owner left with their decision, shown to the tenant in the Sky Immo app (250 characters at most)."
 msgstr "Message laissé par le propriétaire avec sa décision, affiché au locataire dans l'application Sky Immo (250 caractères au maximum)."
 
@@ -428,7 +431,7 @@ msgid "Modele"
 msgstr ""
 
 #. Label of the purpose (Select) field in DocType 'Visitor Log'
-#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json:52
+#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json
 msgid "Motif"
 msgstr ""
 
@@ -438,12 +441,12 @@ msgid "Moto"
 msgstr ""
 
 #. Label of the section_movement (Section Break) field in DocType 'Visitor Log'
-#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json:51
+#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json
 msgid "Mouvement"
 msgstr ""
 
 #. Label of the nationality (Data) field in DocType 'Occupant'
-#: skyeng_immo/immobilier/doctype/occupant/occupant.json:66
+#: skyeng_immo/immobilier/doctype/occupant/occupant.json
 msgid "Nationalite"
 msgstr ""
 
@@ -452,22 +455,22 @@ msgstr ""
 msgid "Niveau"
 msgstr ""
 
-#: skyeng_immo/invitation.py:48
+#: skyeng_immo/invitation.py:60
 msgid "No outgoing email account is set up, so the invitation cannot be sent."
 msgstr "Aucun compte e-mail sortant n'est configuré : l'invitation ne peut pas être envoyée."
 
 #. Label of the emergency_contact_name (Data) field in DocType 'Occupant'
-#: skyeng_immo/immobilier/doctype/occupant/occupant.json:75
+#: skyeng_immo/immobilier/doctype/occupant/occupant.json
 msgid "Nom"
 msgstr ""
 
 #. Label of the full_name (Data) field in DocType 'Occupant'
-#: skyeng_immo/immobilier/doctype/occupant/occupant.json:44
+#: skyeng_immo/immobilier/doctype/occupant/occupant.json
 msgid "Nom complet"
 msgstr ""
 
 #. Label of the visitor_name (Data) field in DocType 'Visitor Log'
-#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json:36
+#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json
 msgid "Nom du visiteur"
 msgstr ""
 
@@ -487,8 +490,8 @@ msgstr "Pas en cours"
 
 #. Label of the id_number (Data) field in DocType 'Occupant'
 #. Label of the id_number (Data) field in DocType 'Visitor Log'
-#: skyeng_immo/immobilier/doctype/occupant/occupant.json:60
-#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json:47
+#: skyeng_immo/immobilier/doctype/occupant/occupant.json
+#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json
 msgid "Numero de piece"
 msgstr ""
 
@@ -501,27 +504,27 @@ msgstr ""
 #. Label of the notes (Small Text) field in DocType 'Parking Space'
 #. Label of the notes (Small Text) field in DocType 'Vehicle'
 #. Label of the remarks (Small Text) field in DocType 'Visitor Log'
-#: skyeng_immo/immobilier/doctype/occupant/occupant.json:79
+#: skyeng_immo/immobilier/doctype/occupant/occupant.json
 #: skyeng_immo/immobilier/doctype/parking_space/parking_space.json
 #: skyeng_immo/immobilier/doctype/vehicle/vehicle.json
-#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json:62
+#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json
 msgid "Observations"
 msgstr ""
 
 #. Name of a DocType
 #. Label of the owner_occupant (Link) field in DocType 'Vehicle'
-#: skyeng_immo/immobilier/doctype/occupant/occupant.json:86
+#: skyeng_immo/immobilier/doctype/occupant/occupant.json
 #: skyeng_immo/immobilier/doctype/vehicle/vehicle.json
 msgid "Occupant"
 msgstr ""
 
 #. Description of the 'Hote' (Link) field in DocType 'Visitor Log'
-#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json:41
+#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json
 msgid "Occupant qui recoit. La liste est filtree sur les occupants actifs de l'unite."
 msgstr ""
 
 #. Label of the section_stay (Section Break) field in DocType 'Occupant'
-#: skyeng_immo/immobilier/doctype/occupant/occupant.json:70
+#: skyeng_immo/immobilier/doctype/occupant/occupant.json
 msgid "Occupation"
 msgstr ""
 
@@ -534,17 +537,17 @@ msgid "Only the tenant who made this request can mark it as completed."
 msgstr "Seul le locataire qui a fait cette demande peut la marquer terminée."
 
 #. Label of the operating_mode (Select) field in DocType 'Sky Immo Settings'
-#: skyeng_immo/immobilier/doctype/sky_immo_settings/sky_immo_settings.json:14
+#: skyeng_immo/immobilier/doctype/sky_immo_settings/sky_immo_settings.json
 msgid "Operating mode"
 msgstr "Mode d'exploitation"
 
 #. Description of the 'Sky Immo role' (Select) field in DocType 'Customer'
-#: skyeng_immo/fixtures/custom_field.json:12
+#: skyeng_immo/fixtures/custom_field.json
 msgid "Optional. The selected role is assigned when this customer is invited to Sky Immo; otherwise it is inferred from their properties and active leases."
 msgstr "Facultatif. Le rôle sélectionné est attribué lorsque ce client est invité à Sky Immo ; sinon, il est déduit de ses biens et de ses baux actifs."
 
 #. Description of the 'Sky Immo status' (Select) field in DocType 'Issue'
-#: skyeng_immo/fixtures/custom_field.json:27
+#: skyeng_immo/fixtures/custom_field.json
 msgid "Owner decision on a tenant maintenance request (Sky Immo app)."
 msgstr "Décision du propriétaire sur une demande d'intervention d'un locataire (application Sky Immo)."
 
@@ -553,7 +556,7 @@ msgid "Owner missing"
 msgstr "Propriétaire manquant"
 
 #. Label of the sky_immo_decision_note (Small Text) field in DocType 'Issue'
-#: skyeng_immo/fixtures/custom_field.json:38
+#: skyeng_immo/fixtures/custom_field.json
 msgid "Owner's answer"
 msgstr "Réponse du propriétaire"
 
@@ -563,41 +566,41 @@ msgid "PMR"
 msgstr ""
 
 #. Option for the 'Qualite' (Select) field in DocType 'Occupant'
-#: skyeng_immo/immobilier/doctype/occupant/occupant.json:46
+#: skyeng_immo/immobilier/doctype/occupant/occupant.json
 msgid "Parent"
 msgstr ""
 
 #. Name of a DocType
-#: skyeng_immo/immobilier/doctype/parking_space/parking_space.json:23
+#: skyeng_immo/immobilier/doctype/parking_space/parking_space.json
 msgid "Parking Space"
 msgstr ""
 
 #. Option for the 'Statut' (Select) field in DocType 'Occupant'
-#: skyeng_immo/immobilier/doctype/occupant/occupant.json:54
+#: skyeng_immo/immobilier/doctype/occupant/occupant.json
 msgid "Parti"
 msgstr ""
 
 #. Option for the 'Type de piece' (Select) field in DocType 'Occupant'
 #. Option for the 'Type de piece' (Select) field in DocType 'Visitor Log'
-#: skyeng_immo/immobilier/doctype/occupant/occupant.json:59
-#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json:46
+#: skyeng_immo/immobilier/doctype/occupant/occupant.json
+#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json
 msgid "Passeport"
 msgstr ""
 
 #. Option for the 'Type de piece' (Select) field in DocType 'Occupant'
 #. Option for the 'Type de piece' (Select) field in DocType 'Visitor Log'
-#: skyeng_immo/immobilier/doctype/occupant/occupant.json:59
-#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json:46
+#: skyeng_immo/immobilier/doctype/occupant/occupant.json
+#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json
 msgid "Permis de conduire"
 msgstr ""
 
 #. Label of the section_emergency (Section Break) field in DocType 'Occupant'
-#: skyeng_immo/immobilier/doctype/occupant/occupant.json:74
+#: skyeng_immo/immobilier/doctype/occupant/occupant.json
 msgid "Personne a prevenir"
 msgstr ""
 
 #. Label of the photo (Attach Image) field in DocType 'Occupant'
-#: skyeng_immo/immobilier/doctype/occupant/occupant.json:48
+#: skyeng_immo/immobilier/doctype/occupant/occupant.json
 msgid "Photo"
 msgstr ""
 
@@ -623,7 +626,7 @@ msgid "Photo {0} is not an image. Only JPEG, PNG or WebP photos are accepted."
 msgstr "La photo {0} n'est pas une image. Seules les photos JPEG, PNG ou WebP sont acceptées."
 
 #. Label of the section_identity (Section Break) field in DocType 'Occupant'
-#: skyeng_immo/immobilier/doctype/occupant/occupant.json:57
+#: skyeng_immo/immobilier/doctype/occupant/occupant.json
 msgid "Piece d'identite"
 msgstr ""
 
@@ -640,22 +643,22 @@ msgstr "Veuillez choisir le logement concerné."
 msgid "Please describe the problem."
 msgstr "Veuillez décrire le problème."
 
-#: skyeng_immo/sky_immo/validation.py:17
+#: skyeng_immo/sky_immo/validation.py:16
 #, python-brace-format
 msgid "Please set the owner (Unit Owner) of {0}, or of one of its parent properties. Use the company's own Customer when it owns the property."
 msgstr "Veuillez renseigner le propriétaire (Unit Owner) de {0}, ou de l'un de ses biens parents. Utilisez le Client de la société quand elle possède le bien."
 
 #. Option for the 'Motif' (Select) field in DocType 'Visitor Log'
-#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json:53
+#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json
 msgid "Prestataire / Entretien"
 msgstr ""
 
 #. Name of a role
-#: skyeng_immo/immobilier/doctype/occupant/occupant.json:91
+#: skyeng_immo/immobilier/doctype/occupant/occupant.json
 #: skyeng_immo/immobilier/doctype/parking_space/parking_space.json
-#: skyeng_immo/immobilier/doctype/sky_immo_settings/sky_immo_settings.json:28
+#: skyeng_immo/immobilier/doctype/sky_immo_settings/sky_immo_settings.json
 #: skyeng_immo/immobilier/doctype/vehicle/vehicle.json
-#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json:74
+#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json
 msgid "Property Manager"
 msgstr ""
 
@@ -665,7 +668,7 @@ msgid "Proprietaire"
 msgstr ""
 
 #. Label of the occupant_type (Select) field in DocType 'Occupant'
-#: skyeng_immo/immobilier/doctype/occupant/occupant.json:45
+#: skyeng_immo/immobilier/doctype/occupant/occupant.json
 msgid "Qualite"
 msgstr ""
 
@@ -683,7 +686,7 @@ msgid "Reject this request?"
 msgstr "Rejeter cette demande ?"
 
 #. Option for the 'Sky Immo status' (Select) field in DocType 'Issue'
-#: skyeng_immo/fixtures/custom_field.json:21
+#: skyeng_immo/fixtures/custom_field.json
 #: skyeng_immo/sky_immo/maintenance.py:121
 msgid "Rejected"
 msgstr ""
@@ -695,13 +698,13 @@ msgstr ""
 
 #. Description of the 'Locataire de reference' (Link) field in DocType
 #. 'Occupant'
-#: skyeng_immo/immobilier/doctype/occupant/occupant.json:53
+#: skyeng_immo/immobilier/doctype/occupant/occupant.json
 msgid "Renseigne automatiquement depuis le bail."
 msgstr ""
 
 #. Label of the sky_immo_reminder_sent_on (Date) field in DocType 'Sales
 #. Invoice'
-#: skyeng_immo/fixtures/custom_field.json:80
+#: skyeng_immo/fixtures/custom_field.json
 msgid "Rent reminder sent on"
 msgstr "Rappel de loyer envoyé le"
 
@@ -726,19 +729,23 @@ msgid "SUV / 4x4"
 msgstr ""
 
 #. Label of the id_document (Attach) field in DocType 'Occupant'
-#: skyeng_immo/immobilier/doctype/occupant/occupant.json:63
+#: skyeng_immo/immobilier/doctype/occupant/occupant.json
 msgid "Scan de la piece"
 msgstr ""
 
-#: skyeng_immo/public/js/customer.js:9
+#: skyeng_immo/public/js/customer.js:14
 #, python-brace-format
 msgid "Send an invitation to {0}?"
 msgstr "Envoyer une invitation à {0} ?"
 
+#: skyeng_immo/public/js/customer.js:27
+msgid "Send invitation"
+msgstr "Envoyer l'invitation"
+
 #. Label of the naming_series (Select) field in DocType 'Occupant'
 #. Label of the naming_series (Select) field in DocType 'Visitor Log'
-#: skyeng_immo/immobilier/doctype/occupant/occupant.json:43
-#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json:35
+#: skyeng_immo/immobilier/doctype/occupant/occupant.json
+#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json
 msgid "Serie"
 msgstr ""
 
@@ -747,33 +754,33 @@ msgid "Several customers on one lease"
 msgstr "Plusieurs clients sur un même bail"
 
 #. Name of a DocType
-#: skyeng_immo/immobilier/doctype/sky_immo_settings/sky_immo_settings.json:24
+#: skyeng_immo/immobilier/doctype/sky_immo_settings/sky_immo_settings.json
 msgid "Sky Immo Settings"
 msgstr "Paramètres Sky Immo"
 
 #. Label of the sky_immo_role (Select) field in DocType 'Customer'
-#: skyeng_immo/fixtures/custom_field.json:7
+#: skyeng_immo/fixtures/custom_field.json skyeng_immo/public/js/customer.js:19
 msgid "Sky Immo role"
 msgstr "Rôle Sky Immo"
 
 #. Label of the sky_immo_status (Select) field in DocType 'Issue'
-#: skyeng_immo/fixtures/custom_field.json:19
+#: skyeng_immo/fixtures/custom_field.json
 msgid "Sky Immo status"
 msgstr "Statut Sky Immo"
 
 #. Option for the 'Operating mode' (Select) field in DocType 'Sky Immo
 #. Settings'
-#: skyeng_immo/immobilier/doctype/sky_immo_settings/sky_immo_settings.json:15
+#: skyeng_immo/immobilier/doctype/sky_immo_settings/sky_immo_settings.json
 msgid "Sky owns an instance"
 msgstr "Sky possède une instance"
 
 #. Option for the 'Statut' (Select) field in DocType 'Visitor Log'
-#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json:42
+#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json
 msgid "Sorti"
 msgstr ""
 
 #. Label of the check_out (Datetime) field in DocType 'Visitor Log'
-#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json:57
+#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json
 msgid "Sortie"
 msgstr ""
 
@@ -790,31 +797,31 @@ msgstr ""
 #. Label of the status (Select) field in DocType 'Occupant'
 #. Label of the status (Select) field in DocType 'Parking Space'
 #. Label of the status (Select) field in DocType 'Visitor Log'
-#: skyeng_immo/immobilier/doctype/occupant/occupant.json:54
+#: skyeng_immo/immobilier/doctype/occupant/occupant.json
 #: skyeng_immo/immobilier/doctype/parking_space/parking_space.json
-#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json:42
+#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json
 msgid "Statut"
 msgstr ""
 
 #. Name of a role
-#: skyeng_immo/immobilier/doctype/occupant/occupant.json:90
+#: skyeng_immo/immobilier/doctype/occupant/occupant.json
 #: skyeng_immo/immobilier/doctype/parking_space/parking_space.json
-#: skyeng_immo/immobilier/doctype/sky_immo_settings/sky_immo_settings.json:27
+#: skyeng_immo/immobilier/doctype/sky_immo_settings/sky_immo_settings.json
 #: skyeng_immo/immobilier/doctype/vehicle/vehicle.json
-#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json:73
+#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json
 msgid "System Manager"
 msgstr ""
 
 #. Label of the phone (Data) field in DocType 'Occupant'
 #. Label of the emergency_contact_phone (Data) field in DocType 'Occupant'
 #. Label of the visitor_phone (Data) field in DocType 'Visitor Log'
-#: skyeng_immo/immobilier/doctype/occupant/occupant.json:68
-#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json:37
+#: skyeng_immo/immobilier/doctype/occupant/occupant.json
+#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json
 msgid "Telephone"
 msgstr ""
 
 #. Option for the 'Sky Immo role' (Select) field in DocType 'Customer'
-#: skyeng_immo/fixtures/custom_field.json:9
+#: skyeng_immo/fixtures/custom_field.json
 msgid "Tenant"
 msgstr "Locataire"
 
@@ -839,14 +846,14 @@ msgstr ""
 
 #. Label of the id_type (Select) field in DocType 'Occupant'
 #. Label of the id_type (Select) field in DocType 'Visitor Log'
-#: skyeng_immo/immobilier/doctype/occupant/occupant.json:58
-#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json:45
+#: skyeng_immo/immobilier/doctype/occupant/occupant.json
+#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json
 msgid "Type de piece"
 msgstr ""
 
 #. Label of the property (Link) field in DocType 'Occupant'
 #. Label of the property (Link) field in DocType 'Vehicle'
-#: skyeng_immo/immobilier/doctype/occupant/occupant.json:50
+#: skyeng_immo/immobilier/doctype/occupant/occupant.json
 #: skyeng_immo/immobilier/doctype/vehicle/vehicle.json
 msgid "Unite"
 msgstr ""
@@ -857,7 +864,7 @@ msgid "Unite attributaire"
 msgstr ""
 
 #. Label of the visiting_property (Link) field in DocType 'Visitor Log'
-#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json:39
+#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json
 msgid "Unite visitee"
 msgstr ""
 
@@ -878,7 +885,7 @@ msgstr "Espace inconnu."
 msgid "Unsupported language"
 msgstr "Langue non prise en charge"
 
-#: skyeng_immo/invitation.py:94
+#: skyeng_immo/invitation.py:117
 #, python-brace-format
 msgid "User {0} is disabled. Enable them before sending an invitation."
 msgstr "L'utilisateur {0} est désactivé. Réactivez-le avant d'envoyer une invitation."
@@ -889,7 +896,7 @@ msgid "Utilitaire"
 msgstr ""
 
 #. Name of a DocType
-#: skyeng_immo/immobilier/doctype/vehicle/vehicle.json:26
+#: skyeng_immo/immobilier/doctype/vehicle/vehicle.json
 msgid "Vehicle"
 msgstr ""
 
@@ -899,17 +906,17 @@ msgid "Vignette / macaron"
 msgstr ""
 
 #. Option for the 'Motif' (Select) field in DocType 'Visitor Log'
-#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json:53
+#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json
 msgid "Visite de bien"
 msgstr ""
 
 #. Option for the 'Motif' (Select) field in DocType 'Visitor Log'
-#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json:53
+#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json
 msgid "Visite privee"
 msgstr ""
 
 #. Name of a DocType
-#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json:69
+#: skyeng_immo/immobilier/doctype/visitor_log/visitor_log.json
 msgid "Visitor Log"
 msgstr ""
 
@@ -922,7 +929,7 @@ msgstr ""
 msgid "We own the instance"
 msgstr "Nous possédons l'instance"
 
-#: skyeng_immo/invitation.py:107
+#: skyeng_immo/invitation.py:136
 msgid "Welcome to Sky-immo"
 msgstr "Bienvenue sur Sky-immo"
 
@@ -968,7 +975,8 @@ msgstr ""
 msgid "{0} n'occupe pas {1} mais {2}."
 msgstr ""
 
-#: skyeng_immo/immobilier/doctype/parking_space/parking_space.py:23
+#: skyeng_immo/immobilier/doctype/parking_space/parking_space.py:22
 #, python-brace-format
 msgid "{0} ne depend pas de {1}. Une place ne peut etre attribuee qu'a une unite du meme site."
 msgstr ""
+
