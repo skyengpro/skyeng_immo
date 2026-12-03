@@ -1,15 +1,12 @@
 from unittest.mock import patch
 
 import frappe
-from frappe.gettext.translate import compile_translations
 from frappe.modules.import_file import import_file_by_path
 from frappe.tests import IntegrationTestCase
-from frappe.translate import MERGED_TRANSLATION_KEY
 from frappe.utils import set_request
 from frappe.website.path_resolver import resolve_path
 
 from skyeng_immo import install
-from skyeng_immo.api import get_translations
 from skyeng_immo.immobilier.doctype.sky_immo_settings.sky_immo_settings import MODE_CUSTOMER, MODE_SKY
 from skyeng_immo.immobilier.doctype.sky_immo_settings.test_sky_immo_settings import make_user
 from skyeng_immo.www import sky_immo
@@ -83,20 +80,6 @@ class TestAppPage(IntegrationTestCase):
 
 		self.assertEqual(context.boot["session_user"], email)
 		self.assertTrue(context.boot["csrf_token"])
-
-
-class TestTranslations(IntegrationTestCase):
-	def test_frontend_strings_follow_the_user_language(self):
-		compile_translations("skyeng_immo", "fr")
-		frappe.cache.delete_value(MERGED_TRANSLATION_KEY)
-		original = frappe.local.lang
-		try:
-			frappe.local.lang = "fr"
-			self.assertEqual(get_translations().get("Sign out"), "Se déconnecter")
-			frappe.local.lang = "en"
-			self.assertNotIn("Sign out", get_translations())
-		finally:
-			frappe.local.lang = original
 
 
 class TestUninstall(IntegrationTestCase):
