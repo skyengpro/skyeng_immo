@@ -1,0 +1,47 @@
+{
+ "actions": [],
+ "creation": "2026-12-09 00:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "company",
+  "account",
+  "create_account"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "description": "Cash or Bank ledger account of this company that books rent the landlords collect themselves.",
+   "fieldname": "account",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Direct-collection account",
+   "options": "Account"
+  },
+  {
+   "depends_on": "eval:doc.company && !doc.account",
+   "fieldname": "create_account",
+   "fieldtype": "Button",
+   "label": "Create account"
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-09 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Immobilier",
+ "name": "Sky Immo Company Account",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
