@@ -15,6 +15,7 @@
             <Facts :items="facts" />
           </div>
           <div class="mt-5 grid gap-2">
+            <Btn v-if="isOwner && data.paymentRequest" block icon="lucide-send" :loading="requesting" :disabled="!data.paymentRequest.availableToday" :label="data.paymentRequest.availableToday ? t('Request payment') : t('Payment requested today')" @click="requestPayment" />
             <Btn v-if="isOwner && data.canMarkPaid" variant="brand" block icon="lucide-banknote" :label="t('Mark as paid')" @click="marking = true" />
             <Btn variant="primary" block icon="lucide-download" :label="t('Download the invoice')" :href="downloadUrl('invoice', data.id)" target="_blank" />
             <Btn v-if="isOwner && data.leaseId" block icon="lucide-user-round" :label="t('See the tenant')" :to="back" />
@@ -51,6 +52,7 @@
 
 <script setup>
 import { computed, ref } from 'vue'
+import { toast } from 'frappe-ui'
 import PageHeader from '@/components/PageHeader.vue'
 import Panel from '@/components/Panel.vue'
 import Facts from '@/components/Facts.vue'
@@ -60,7 +62,7 @@ import PaymentList from '@/components/PaymentList.vue'
 import MarkPaidSheet from '@/components/MarkPaidSheet.vue'
 import ErrorState from '@/components/ErrorState.vue'
 import Skeleton from '@/components/Skeleton.vue'
-import { downloadUrl } from '@/api'
+import { downloadUrl, post } from '@/api'
 import { useLoad } from '@/load'
 import { t, tn } from '@/i18n'
 import { date, money, period } from '@/format'
@@ -71,6 +73,7 @@ const { data, error, reload } = useLoad('get_invoice', () => ({ name: props.id }
 const isOwner = space() === 'owner'
 const left = computed(() => data.value?.outstanding > 0)
 const marking = ref(false)
+const requesting = ref(false)
 const back = computed(() =>
   isOwner ? (data.value?.leaseId ? `/proprietaire/baux/${encodeURIComponent(data.value.leaseId)}` : '/proprietaire/biens') : '/locataire/factures',
 )
@@ -80,5 +83,19 @@ const facts = computed(() => [
   { label: t('Period'), value: period(data.value.periodStart, data.value.periodEnd) },
   ...(isOwner ? [{ label: t('Tenant'), value: data.value.tenant.name }] : []),
   ...(data.value.property ? [{ label: t('Unit'), value: data.value.property.displayName }] : []),
+  ...(data.value.paymentRequest?.lastOn ? [{ label: t('Payment last requested on'), value: date(data.value.paymentRequest.lastOn) }] : []),
 ])
+
+async function requestPayment() {
+  requesting.value = true
+  try {
+    const { sent } = await post('request_invoice_payment', { name: props.id })
+    toast.success(sent === 'link' ? t('Payment link sent to the tenant') : t('Reminder sent to the tenant'))
+    reload()
+  } catch (e) {
+    toast.error(e.message)
+  } finally {
+    requesting.value = false
+  }
+}
 </script>
