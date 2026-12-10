@@ -30,7 +30,7 @@ One app serves every role. The signed-in person's role decides the home screen a
 | Role | Sees | Can do in the app |
 | --- | --- | --- |
 | Landlord | Properties they own (`unit_owner`), their units, tenants, leases, invoices | Approve or reject maintenance requests, request payment of a due invoice, mark it as paid (when the setting allows) |
-| Tenant | Units on their leases (possibly several), leases, invoices, receipts | Create a maintenance request, mark it completed |
+| Tenant | Units on their leases (possibly several), leases, invoices, receipts | Create a maintenance request, mark it completed, pay a due invoice online (when its landlord has a gateway) |
 | Property Manager (mode B only) | Every property on the site, grouped by landlord | Same screens as the landlord, over the whole site |
 
 Screens, for both modes: Home, My properties, Property, Tenants and Tenant (landlord side),
@@ -51,13 +51,17 @@ rules are the same in both modes.
 
 ## Scope: what the app does NOT do
 
-- No "Pay" button for the tenant yet (rent payment ADR, ticket 4). Staff record payments in the desk
-  (cash, transfer, MoMo outside the app). The app records the landlord's "Mark as paid" (ticket 2,
-  `sky_immo/rent_payment.py`), and the landlord's "Request payment" (ticket 3,
-  `sky_immo/request_payment.py`) emails a local_payments link when the landlord has a gateway.
+- No payment recording by staff from the app: staff record payments in the desk (cash, transfer,
+  MoMo outside the app). The app settles a rent invoice three ways only (rent payment ADR): the
+  landlord's "Mark as paid" (ticket 2, `sky_immo/rent_payment.py`), the landlord's "Request payment"
+  (ticket 3, `sky_immo/request_payment.py`), which emails a local_payments link when the landlord has a
+  gateway, and the tenant's "Pay" (ticket 4, `sky_immo/tenant_payment.py`), which opens the
+  local_payments payment page. The checkout page does not lead back to the app after paying.
+- No third-party payer: the tenant of the lease (`lease_customer`) is taken to be the payer and gets
+  the receipt.
 - No creation or editing of landlords, properties, leases, tenants or accounts. That is the desk.
 - Writes: maintenance (tenant creates and completes, landlord approves or rejects), the
-  landlord's "Mark as paid" and "Request payment".
+  landlord's "Mark as paid" and "Request payment", the tenant's "Pay".
   Statuses: `Awaiting approval` -> `In progress` or `Rejected` -> `Completed`. The work itself is
   organised outside the app.
 
@@ -83,8 +87,11 @@ rules are the same in both modes.
   checks doctype permissions with no flag to skip them.
   `sky_immo/request_payment.py` holds "Request payment" (one per invoice per day, kept in
   `Sales Invoice.sky_immo_payment_requested_on`). `sky_immo/online_payment.py` holds what both
-  online-payment tickets share: the landlord's gateway, the "payment underway" check, and the Payment
-  Request with its link (`payment_request_for`), created as Administrator after the scope check.
+  online-payment tickets share: the landlord's gateway (`usable_gateway` for "Pay": enabled, with the
+  online mode set), the "payment underway" check, and the Payment Request with its link
+  (`payment_request_for`), created as Administrator after the scope check. `sky_immo/tenant_payment.py`
+  holds "Pay"; settlement is local_payments' own flow (`on_payment_authorized`, then `set_as_paid`),
+  with no Sky Immo hook. Receipts go to the lease's tenant (`notifications.send_payment_emails`).
   `invitation.py` backs the "Invite to Sky-immo" button
   (`public/js/customer.js`). `navigation.py` holds the apps tile, the landing page and the default app.
 - `Sky Immo Settings` (Single, module `Immobilier`): operating mode of the site (System Manager and

@@ -3,8 +3,8 @@
 Each one reads the signed-in user's scope first (:func:`skyeng_immo.access.get_scope`, the one
 computation of what a user may see) and only ever returns records inside it. Landlords and tenants have no other access
 to PropMS or ERPNext data. The writes a landlord or tenant can make are maintenance requests and
-decisions, a landlord marking a rent invoice as paid or requesting its payment, and their own language
-preference.
+decisions, a landlord marking a rent invoice as paid or requesting its payment, a tenant opening the
+payment page of a rent invoice, and their own language preference.
 """
 
 import base64
@@ -34,7 +34,7 @@ from PIL import Image
 from skyeng_immo import access
 from skyeng_immo.access import Scope
 
-from . import data, maintenance, rent_payment, request_payment
+from . import data, maintenance, rent_payment, request_payment, tenant_payment
 
 LANGUAGES = ("fr", "en")
 MAX_PHOTOS = 2
@@ -557,8 +557,11 @@ def get_invoice(name: str) -> dict:
 	summary = data.invoice_summaries(
 		{**_invoice_filters(scope), "name": name}, _all_lease_properties(scope), {}, getdate(today())
 	)[0]
+	roles = frappe.get_roles(scope.user)
 	# Same roles as `mark_invoice_paid`'s and `request_invoice_payment`'s `_scope("owner")`.
-	owner_side = access.is_manager(scope.user) or access.LANDLORD in frappe.get_roles(scope.user)
+	owner_side = access.is_manager(scope.user) or access.LANDLORD in roles
+	# Same rule as `pay_invoice`: the invoice is on one of the user's own leases as a tenant.
+	tenant_side = access.TENANT in roles and _can_see_invoice(access.tenant_side(scope), name)
 	return {
 		**summary,
 		"items": data.invoice_items(name),
@@ -567,6 +570,7 @@ def get_invoice(name: str) -> dict:
 		"paymentRequest": _payment_request_state(name)
 		if owner_side and request_payment.can_request_payment(name, scope.user)
 		else None,
+		"canPay": tenant_side and tenant_payment.can_pay(name),
 	}
 
 
@@ -597,6 +601,15 @@ def request_invoice_payment(name: str) -> dict:
 		_not_found()
 	sent = request_payment.request_payment(name)
 	return {**get_invoice(name), "sent": sent}
+
+
+@frappe.whitelist(methods=["POST"])
+def pay_invoice(name: str) -> dict:
+	"""The tenant pays a due invoice online: the link of local_payments' checkout page, no email."""
+	scope = _scope("tenant")
+	if not _can_see_invoice(scope, name):
+		_not_found()
+	return {"paymentUrl": tenant_payment.pay(name)}
 
 
 @frappe.whitelist(methods=["GET"])

@@ -80,6 +80,27 @@ def landlord_gateway(owner: str | None) -> str | None:
 	return next((row.payment_gateway_account for row in rows if row.landlord == owner), None)
 
 
+def usable_gateway(owner: str | None) -> str | None:
+	"""The landlord's gateway account, only when a payment link can be made with it right now.
+
+	Needs the online mode of payment, an existing account, and an enabled local_payments gateway.
+	"""
+	account = landlord_gateway(owner)
+	if not account or not frappe.get_cached_doc("Sky Immo Settings").online_payment_mode:
+		return None
+	gateway = frappe.db.get_value("Payment Gateway Account", account, "payment_gateway")
+	if not gateway:
+		return None
+	from local_payments.gateway import SETTINGS_DOCTYPES
+
+	settings_doctype, settings_name = frappe.db.get_value(
+		"Payment Gateway", gateway, ["gateway_settings", "gateway_controller"]
+	) or (None, None)
+	if settings_doctype not in SETTINGS_DOCTYPES or not settings_name:
+		return None
+	return account if frappe.db.get_value(settings_doctype, settings_name, "enabled") else None
+
+
 def gateway_unavailable():
 	frappe.throw(
 		_("Online payment is not available for this invoice right now. Contact your property manager."),
