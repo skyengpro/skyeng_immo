@@ -4,7 +4,13 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
-  "operating_mode"
+  "operating_mode",
+  "rent_payment_section",
+  "allow_landlord_mark_paid",
+  "landlord_paid_mode",
+  "online_payment_mode",
+  "direct_collection_accounts",
+  "landlord_gateways"
  ],
  "fields": [
   {
@@ -14,18 +20,61 @@
    "label": "Operating mode",
    "options": "Sky owns an instance\nA customer owns an instance",
    "reqd": 1
+  },
+  {
+   "fieldname": "rent_payment_section",
+   "fieldtype": "Section Break",
+   "label": "Rent payment",
+   "permlevel": 1
+  },
+  {
+   "default": "0",
+   "description": "Landlords may mark a due invoice of their properties as paid.",
+   "fieldname": "allow_landlord_mark_paid",
+   "fieldtype": "Check",
+   "label": "Allow landlords to mark invoices as paid",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "landlord_paid_mode",
+   "fieldtype": "Link",
+   "label": "Mode for payments outside the app",
+   "options": "Mode of Payment",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "online_payment_mode",
+   "fieldtype": "Link",
+   "label": "Mode for payments through a gateway",
+   "options": "Mode of Payment",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "direct_collection_accounts",
+   "fieldtype": "Table",
+   "label": "Direct-collection accounts",
+   "options": "Sky Immo Company Account",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "landlord_gateways",
+   "fieldtype": "Table",
+   "label": "Landlord payment gateways",
+   "options": "Sky Immo Landlord Gateway",
+   "permlevel": 1
   }
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-11-16 00:00:00.000000",
+ "modified": "2026-12-09 00:00:00.000000",
  "modified_by": "Administrator",
  "module": "Immobilier",
  "name": "Sky Immo Settings",
  "owner": "Administrator",
  "permissions": [
   {"create": 1, "email": 1, "print": 1, "read": 1, "role": "System Manager", "share": 1, "write": 1},
-  {"create": 1, "email": 1, "print": 1, "read": 1, "role": "Property Manager", "share": 1, "write": 1}
+  {"create": 1, "email": 1, "print": 1, "read": 1, "role": "Property Manager", "share": 1, "write": 1},
+  {"permlevel": 1, "read": 1, "role": "System Manager", "write": 1}
  ],
  "sort_field": "modified",
  "sort_order": "DESC",

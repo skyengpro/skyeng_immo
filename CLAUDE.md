@@ -14,6 +14,8 @@ When sources disagree, follow this order:
    - `doc/app-usage-flows-immo.md`: roles, onboarding, invoicing, maintenance, per-role flows.
    - `doc/screens-immo-mode-a.mermaid` / `.pdf` and `doc/screens-immo-mode-b.mermaid` / `.pdf`:
      the screens to build, per mode.
+   - `doc/ADR: rents payement in Sky immo.md`: rent payment (landlord confirmation, online
+     payment through `local_payments`), delivered in four tickets.
 2. Installed source of frappe, erpnext, propms (see "Method")
 3. Community skills `.claude/skills/frappe-*` (generic, not written for this app)
 4. Your own recollection
@@ -49,8 +51,9 @@ rules are the same in both modes.
 
 ## Scope: what the app does NOT do
 
-- No payment recording and no online payment. Staff record payments in the desk (cash, transfer,
-  MoMo outside the app). The app only shows invoice status and downloads invoices and receipts.
+- No payment recording and no online payment yet. Staff record payments in the desk (cash,
+  transfer, MoMo outside the app). The app only shows invoice status and downloads invoices and
+  receipts. The rent payment ADR changes this in four tickets; only its settings exist so far.
 - No creation or editing of landlords, properties, leases, tenants or accounts. That is the desk.
 - Maintenance is the only write path: tenant creates and completes, landlord approves or rejects.
   Statuses: `Awaiting approval` -> `In progress` or `Rejected` -> `Completed`. The work itself is
@@ -75,8 +78,13 @@ rules are the same in both modes.
   `sky_immo/maintenance.py` holds the approve, reject and complete decisions.
   `invitation.py` backs the "Invite to Sky-immo" button
   (`public/js/customer.js`). `navigation.py` holds the apps tile, the landing page and the default app.
-- `Sky Immo Settings` (Single, module `Immobilier`): operating mode of the site. System Manager and
-  Property Manager only.
+- `Sky Immo Settings` (Single, module `Immobilier`): operating mode of the site (System Manager and
+  Property Manager), and the rent payment settings at permlevel 1 (System Manager only): landlord
+  confirmation switch, the two modes of payment, one direct-collection account per company
+  (`Sky Immo Company Account`), one Payment Gateway Account per landlord (`Sky Immo Landlord Gateway`,
+  hidden without `local_payments`). Its "Create account" and "Create modes" actions create accounting
+  records only on an administrator's click. An existing account is never changed; an existing mode
+  only gains a line for a company it has none for. Install and migrate create none.
 - Landlord and tenant app: Vue 3 + frappe-ui + Vite in `frontend/`, served at `/sky-immo` by
   `www/sky_immo.py` through `website_route_rules`. `bench build` builds it into
   `skyeng_immo/public/frontend/` and `skyeng_immo/www/sky_immo.html` (both gitignored).
