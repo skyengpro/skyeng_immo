@@ -12,10 +12,11 @@ frappe.ui.form.on("Sky Immo Settings", {
 			filters: {
 				company: locals[cdt][cdn].company,
 				is_group: 0,
+				disabled: 0,
 				account_type: ["in", ["Cash", "Bank"]],
 			},
 		}));
-		// The server checks every rule on save; this only narrows the list.
+		// Lists gateways paying into a direct-collection account. Save still checks every rule.
 		frm.set_query("payment_gateway_account", "landlord_gateways", (doc) => ({
 			filters: {
 				payment_account: [
@@ -28,7 +29,7 @@ frappe.ui.form.on("Sky Immo Settings", {
 
 	refresh(frm) {
 		frm.trigger("set_operating_mode_description");
-		// Gateways come from local_payments; without it the table would only accept dead links.
+		// A landlord gateway needs a local_payments provider, so the table is hidden without the app.
 		frm.toggle_display("landlord_gateways", !!frm.doc.__onload?.has_local_payments);
 		if (frappe.user.has_role("System Manager")) {
 			frm.add_custom_button(__("Create modes"), () => frm.trigger("create_payment_modes"));
@@ -74,7 +75,9 @@ frappe.ui.form.on("Sky Immo Company Account", {
 				label: __("Parent group"),
 				options: "Account",
 				reqd: 1,
-				get_query: () => ({ filters: { company: row.company, is_group: 1 } }),
+				get_query: () => ({
+					filters: { company: row.company, is_group: 1, root_type: "Asset" },
+				}),
 			},
 			({ parent_account }) =>
 				frappe.call({

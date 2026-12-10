@@ -83,8 +83,8 @@ rules are the same in both modes.
   confirmation switch, the two modes of payment, one direct-collection account per company
   (`Sky Immo Company Account`), one Payment Gateway Account per landlord (`Sky Immo Landlord Gateway`,
   hidden without `local_payments`). Its "Create account" and "Create modes" actions create accounting
-  records only on an administrator's click and never change an existing one; install and migrate
-  create none.
+  records only on an administrator's click. An existing account is never changed; an existing mode
+  only gains a line for a company it has none for. Install and migrate create none.
 - Landlord and tenant app: Vue 3 + frappe-ui + Vite in `frontend/`, served at `/sky-immo` by
   `www/sky_immo.py` through `website_route_rules`. `bench build` builds it into
   `skyeng_immo/public/frontend/` and `skyeng_immo/www/sky_immo.html` (both gitignored).

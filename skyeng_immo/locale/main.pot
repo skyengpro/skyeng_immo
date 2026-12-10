@@ -662,7 +662,7 @@ msgstr ""
 
 #: skyeng_immo/immobilier/doctype/sky_immo_settings/sky_immo_settings.py:124
 #, python-brace-format
-msgid "Parent account {0} must be a group account of company {1}."
+msgid "Parent account {0} must be an Asset group account of company {1}."
 msgstr ""
 
 #: skyeng_immo/immobilier/doctype/sky_immo_settings/sky_immo_settings.js:68
@@ -831,7 +831,7 @@ msgstr ""
 
 #: skyeng_immo/immobilier/doctype/sky_immo_settings/sky_immo_settings.py:95
 #, python-brace-format
-msgid "Row {0}: account {1} must be a Cash or Bank ledger account of company {2}."
+msgid "Row {0}: account {1} must be an enabled Cash or Bank ledger account of company {2}."
 msgstr ""
 
 #: skyeng_immo/immobilier/doctype/sky_immo_settings/sky_immo_settings.py:32

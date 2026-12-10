@@ -5,7 +5,7 @@ from frappe.model.document import Document
 MODE_SKY = "Sky owns an instance"
 MODE_CUSTOMER = "A customer owns an instance"
 
-# Record names, not UI text: they are stored as-is and never passed through _().
+# Record names, stored as written, so they never go through _().
 DIRECT_COLLECTION_ACCOUNT = "Rent collected by landlord"
 LANDLORD_PAID_MODE = "Payment outside the app"
 ONLINE_PAYMENT_MODE = "Payment through a gateway"
@@ -56,7 +56,7 @@ class SkyImmoSettings(Document):
 				as_dict=True,
 			)
 			if not gateway:
-				# Frappe's link check, which runs after validate, reports the missing record.
+				# Only after a concurrent delete: Document._validate_links ran before validate.
 				continue
 			direct_account = account_by_company.get(gateway.company)
 			if not direct_account:
@@ -84,21 +84,24 @@ def get_operating_mode() -> str:
 
 
 def validate_direct_collection_account(account: str, company: str, idx: int) -> None:
-	details = frappe.db.get_value("Account", account, ["company", "is_group", "account_type"], as_dict=True)
+	details = frappe.db.get_value(
+		"Account", account, ["company", "is_group", "account_type", "disabled"], as_dict=True
+	)
 	if (
 		not details
 		or details.company != company
 		or details.is_group
+		or details.disabled
 		or details.account_type not in ("Cash", "Bank")
 	):
 		frappe.throw(
-			_("Row {0}: account {1} must be a Cash or Bank ledger account of company {2}.").format(
+			_("Row {0}: account {1} must be an enabled Cash or Bank ledger account of company {2}.").format(
 				idx, frappe.bold(account), frappe.bold(company)
 			)
 		)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def create_direct_collection_account(company: str, parent_account: str) -> str:
 	"""Return the company's direct-collection account, creating it under `parent_account` if missing.
 
@@ -118,10 +121,13 @@ def create_direct_collection_account(company: str, parent_account: str) -> str:
 			)
 		)
 
-	parent = frappe.db.get_value("Account", parent_account, ["company", "is_group"], as_dict=True)
-	if not parent or parent.company != company or not parent.is_group:
+	# The account inherits its parent's root type (Account.set_root_and_report_type), and cash is an Asset.
+	parent = frappe.db.get_value(
+		"Account", parent_account, ["company", "is_group", "root_type"], as_dict=True
+	)
+	if not parent or parent.company != company or not parent.is_group or parent.root_type != "Asset":
 		frappe.throw(
-			_("Parent account {0} must be a group account of company {1}.").format(
+			_("Parent account {0} must be an Asset group account of company {1}.").format(
 				frappe.bold(parent_account), frappe.bold(company)
 			)
 		)
@@ -153,7 +159,7 @@ def create_direct_collection_account(company: str, parent_account: str) -> str:
 	return account.name
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def create_payment_modes() -> dict[str, str]:
 	"""Create or reuse the two rent modes of payment and link them to each direct-collection account.
 

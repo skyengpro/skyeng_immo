@@ -89,7 +89,7 @@ def make_account(company: str, account_name: str, account_type: str, currency: s
 
 
 def cash_group(company: str) -> str:
-	"""The group holding the company's default cash account, an obvious parent for a cash account."""
+	"""The group holding the company's default cash account."""
 	cash = frappe.db.get_value("Company", company, "default_cash_account")
 	return frappe.db.get_value("Account", cash, "parent_account")
 
@@ -225,6 +225,18 @@ class TestSkyImmoSettings(IntegrationTestCase):
 		with self.assertRaisesRegex(frappe.ValidationError, "subsidiaries"):
 			create_direct_collection_account(self.company_a, cash_group(self.company_a))
 
+	def test_creation_refused_under_a_group_outside_assets(self):
+		income = frappe.db.get_value(
+			"Account", {"company": self.company_a, "root_type": "Income", "is_group": 1}
+		)
+		with self.assertRaisesRegex(frappe.ValidationError, "Asset group"):
+			create_direct_collection_account(self.company_a, income)
+		self.assertFalse(
+			frappe.db.exists(
+				"Account", {"company": self.company_a, "account_name": DIRECT_COLLECTION_ACCOUNT}
+			)
+		)
+
 	def test_two_companies_have_their_own_account(self):
 		accounts = {
 			company: create_direct_collection_account(company, cash_group(company))
@@ -239,8 +251,11 @@ class TestSkyImmoSettings(IntegrationTestCase):
 		receivable = frappe.db.get_value(
 			"Account", {"company": self.company_a, "account_type": "Receivable", "is_group": 0}
 		)
+		disabled = make_account(self.company_a, "_Test Immo Disabled", "Cash")
+		frappe.db.set_value("Account", disabled, "disabled", 1)
 		wrong = {
 			"group": cash_group(self.company_a),
+			"disabled": disabled,
 			"receivable": receivable,
 			"other company": frappe.db.get_value("Company", self.company_b, "default_cash_account"),
 		}
@@ -329,8 +344,16 @@ class TestSkyImmoSettings(IntegrationTestCase):
 					landlord_gateways=[{"landlord": landlord, "payment_gateway_account": gateways[case]}]
 				)
 
+		# Two landlords of one company, each with a gateway paying into its direct-collection account.
+		second = create_customer("_Test Immo Gateway Landlord 2")
 		row = {"landlord": landlord, "payment_gateway_account": gateways["valid"]}
-		save_settings(landlord_gateways=[row])
+		other = {
+			"landlord": second,
+			"payment_gateway_account": make_gateway_account("Valid 2", self.company_a, direct),
+		}
+		save_settings(landlord_gateways=[row, other])
+		saved = frappe.get_single("Sky Immo Settings").landlord_gateways
+		self.assertEqual({r.landlord for r in saved}, {landlord, second})
 		with self.assertRaisesRegex(frappe.ValidationError, "more than once"):
 			save_settings(landlord_gateways=[row, row])
 
