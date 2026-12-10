@@ -419,6 +419,7 @@ def send_due_reminders():
 	A window, not an exact date: without a Payment Terms Template, PropMS invoices are due on the
 	day they are created (at noon), and a run the scheduler misses must not lose its reminders. The day a
 	reminder goes out is kept on the invoice (``sky_immo_reminder_sent_on``), so it goes only once.
+	It goes to the tenants of the lease, not to the invoice's customer, who pays and may be someone else.
 	"""
 	invoices = frappe.get_all(
 		"Sales Invoice",
@@ -430,14 +431,25 @@ def send_due_reminders():
 			"due_date": ["between", [today(), add_days(today(), REMINDER_DAYS)]],
 			"sky_immo_reminder_sent_on": ["is", "not set"],
 		},
-		fields=["customer", *INVOICE_CONTEXT_FIELDS],
+		fields=list(INVOICE_CONTEXT_FIELDS),
 		ignore_permissions=True,
 	)
+	tenants = dict(
+		frappe.get_all(
+			"Lease",
+			filters={"name": ["in", list({invoice.lease for invoice in invoices}) or [""]]},
+			fields=["name", "lease_customer"],
+			as_list=True,
+		)
+	)
 	for invoice in invoices:
+		tenant = tenants.get(invoice.lease)
+		if not tenant:
+			continue
 		try:
 			sent = send(
 				"Due reminder",
-				tenant_recipients(invoice.customer),
+				tenant_recipients(tenant),
 				invoice_context(invoice),
 				("Sales Invoice", invoice.name),
 			)

@@ -130,7 +130,7 @@ sequenceDiagram
     end
 ```
 
-The reminder goes once per unpaid invoice, from an hourly check, as soon as its due date is at most five days away. This includes an invoice due the day it is issued, the default when the customer has no payment terms. The day it was sent is shown on the invoice in the desk (Rent reminder sent on). It goes to the tenant's app accounts, or to the Customer's own email when they have none.
+The reminder goes once per unpaid invoice, from an hourly check, as soon as its due date is at most five days away. This includes an invoice due the day it is issued, the default when the customer has no payment terms. The day it was sent is shown on the invoice in the desk (Rent reminder sent on). It goes to the tenant of the lease (its `lease_customer`), never to a third party who pays the invoice: to their app accounts, or to the Customer's own email when they have none.
 
 In the app, each paid invoice offers its receipt (the Payment Entry) for download, as long as the payment settles only invoices the person may see.
 
