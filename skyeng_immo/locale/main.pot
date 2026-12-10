@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: SkyEng Immo VERSION\n"
 "Report-Msgid-Bugs-To: contact@skyengpro.com\n"
-"POT-Creation-Date: 2026-12-10 08:38+0000\n"
-"PO-Revision-Date: 2026-12-10 08:38+0000\n"
+"POT-Creation-Date: 2026-12-10 14:11+0000\n"
+"PO-Revision-Date: 2026-12-10 14:11+0000\n"
 "Last-Translator: contact@skyengpro.com\n"
 "Language-Team: contact@skyengpro.com\n"
 "MIME-Version: 1.0\n"
@@ -34,6 +34,10 @@ msgstr ""
 #: skyeng_immo/sky_immo/validation.py:36
 #, python-brace-format
 msgid "A lease has a single tenant: Customer ({0}) and Lease Customer ({1}) must be the same."
+msgstr ""
+
+#: skyeng_immo/sky_immo/online_payment.py:171
+msgid "A payment request on this invoice is being handled in the desk. Contact your property manager."
 msgstr ""
 
 #: skyeng_immo/sky_immo/maintenance.py:167
@@ -72,7 +76,11 @@ msgstr ""
 msgid "Already decided"
 msgstr ""
 
-#: skyeng_immo/sky_immo/rent_payment.py:144
+#: skyeng_immo/sky_immo/request_payment.py:57
+msgid "Already requested today"
+msgstr ""
+
+#: skyeng_immo/sky_immo/online_payment.py:46
 msgid "An online payment is in progress on this invoice. Try again later."
 msgstr ""
 
@@ -194,7 +202,7 @@ msgstr ""
 msgid "Company {0} has a single Cash account and no default cash account. A second Cash account would stop ERPNext from selecting it automatically. Set a default cash account on the company, or pick an existing account in this row."
 msgstr ""
 
-#: skyeng_immo/sky_immo/rent_payment.py:76
+#: skyeng_immo/sky_immo/rent_payment.py:87
 #, python-brace-format
 msgid "Company {0} has no direct-collection account. Ask your property manager."
 msgstr ""
@@ -210,7 +218,7 @@ msgid "Completed"
 msgstr ""
 
 #. Label of the sky_immo_confirmed_by (Link) field in DocType 'Payment Entry'
-#: skyeng_immo/fixtures/custom_field.json:94
+#: skyeng_immo/fixtures/custom_field.json:109
 msgid "Confirmed in Sky Immo by"
 msgstr ""
 
@@ -290,7 +298,7 @@ msgstr ""
 msgid "Decision"
 msgstr ""
 
-#: skyeng_immo/sky_immo/api.py:961
+#: skyeng_immo/sky_immo/api.py:986
 msgid "Description missing"
 msgstr ""
 
@@ -313,6 +321,10 @@ msgstr ""
 #. Label of the email (Data) field in DocType 'Occupant'
 #: skyeng_immo/immobilier/doctype/occupant/occupant.json:69
 msgid "Email"
+msgstr ""
+
+#: skyeng_immo/sky_immo/request_payment.py:78
+msgid "Email not sent"
 msgstr ""
 
 #. Option for the 'Qualite' (Select) field in DocType 'Occupant'
@@ -394,8 +406,8 @@ msgstr ""
 msgid "Invalid Sky Immo role."
 msgstr ""
 
-#: skyeng_immo/sky_immo/rent_payment.py:82
-#: skyeng_immo/sky_immo/rent_payment.py:86
+#: skyeng_immo/sky_immo/rent_payment.py:93
+#: skyeng_immo/sky_immo/rent_payment.py:99
 msgid "Invalid date"
 msgstr ""
 
@@ -454,7 +466,7 @@ msgstr ""
 msgid "Landlord payment gateways"
 msgstr ""
 
-#: skyeng_immo/sky_immo/rent_payment.py:65
+#: skyeng_immo/sky_immo/rent_payment.py:76
 msgid "Landlords cannot mark invoices as paid on this site."
 msgstr ""
 
@@ -499,7 +511,7 @@ msgstr ""
 msgid "Marked as completed by {0} in Sky Immo."
 msgstr ""
 
-#: skyeng_immo/sky_immo/rent_payment.py:117
+#: skyeng_immo/sky_immo/rent_payment.py:130
 #, python-brace-format
 msgid "Marked as paid by {0} in Sky Immo ({1})."
 msgstr ""
@@ -567,7 +579,11 @@ msgstr ""
 msgid "Niveau"
 msgstr ""
 
-#: skyeng_immo/sky_immo/rent_payment.py:70
+#: skyeng_immo/sky_immo/request_payment.py:66
+msgid "No email address"
+msgstr ""
+
+#: skyeng_immo/sky_immo/rent_payment.py:81
 msgid "No mode of payment is set for payments outside the app. Ask your property manager."
 msgstr ""
 
@@ -595,21 +611,22 @@ msgstr ""
 msgid "Non couverte"
 msgstr ""
 
-#: skyeng_immo/sky_immo/rent_payment.py:65
+#: skyeng_immo/sky_immo/rent_payment.py:76
 msgid "Not available"
 msgstr ""
 
-#: skyeng_immo/sky_immo/rent_payment.py:71
-#: skyeng_immo/sky_immo/rent_payment.py:77
+#: skyeng_immo/sky_immo/rent_payment.py:82
+#: skyeng_immo/sky_immo/rent_payment.py:88
 msgid "Not configured"
 msgstr ""
 
-#: skyeng_immo/sky_immo/rent_payment.py:67
+#: skyeng_immo/sky_immo/rent_payment.py:78
+#: skyeng_immo/sky_immo/request_payment.py:53
 msgid "Not due"
 msgstr ""
 
-#: skyeng_immo/sky_immo/api.py:73 skyeng_immo/sky_immo/api.py:840
-#: skyeng_immo/sky_immo/api.py:845
+#: skyeng_immo/sky_immo/api.py:74 skyeng_immo/sky_immo/api.py:865
+#: skyeng_immo/sky_immo/api.py:870
 msgid "Not found"
 msgstr ""
 
@@ -657,6 +674,14 @@ msgstr ""
 msgid "Occupation"
 msgstr ""
 
+#: skyeng_immo/sky_immo/online_payment.py:85
+msgid "Online payment is not available for this invoice right now. Contact your property manager."
+msgstr ""
+
+#: skyeng_immo/sky_immo/online_payment.py:86
+msgid "Online payment unavailable"
+msgstr ""
+
 #. Description of the 'Payment Gateway Account' (Link) field in DocType 'Sky
 #. Immo Landlord Gateway'
 #: skyeng_immo/immobilier/doctype/sky_immo_landlord_gateway/sky_immo_landlord_gateway.json:21
@@ -667,8 +692,12 @@ msgstr ""
 msgid "Only the owner of the property can decide on this request."
 msgstr ""
 
-#: skyeng_immo/sky_immo/rent_payment.py:61
+#: skyeng_immo/sky_immo/rent_payment.py:71
 msgid "Only the owner of the property can mark this invoice as paid."
+msgstr ""
+
+#: skyeng_immo/sky_immo/request_payment.py:50
+msgid "Only the owner of the property can request payment of this invoice."
 msgstr ""
 
 #: skyeng_immo/sky_immo/maintenance.py:163
@@ -741,9 +770,28 @@ msgstr ""
 msgid "Payment Gateway Account"
 msgstr ""
 
-#: skyeng_immo/sky_immo/rent_payment.py:156
-#: skyeng_immo/sky_immo/rent_payment.py:169
+#: skyeng_immo/sky_immo/online_payment.py:58
+#: skyeng_immo/sky_immo/online_payment.py:71
 msgid "Payment in progress"
+msgstr ""
+
+#. Label of the sky_immo_payment_requested_on (Date) field in DocType 'Sales
+#. Invoice'
+#: skyeng_immo/fixtures/custom_field.json:95
+msgid "Payment last requested on"
+msgstr ""
+
+#: skyeng_immo/sky_immo/request_payment.py:56
+msgid "Payment of this invoice was already requested today. You can ask again tomorrow."
+msgstr ""
+
+#: skyeng_immo/sky_immo/online_payment.py:172
+msgid "Payment request in the desk"
+msgstr ""
+
+#: skyeng_immo/sky_immo/request_payment.py:83
+#, python-brace-format
+msgid "Payment requested by {0} in Sky Immo."
 msgstr ""
 
 #. Option for the 'Type de piece' (Select) field in DocType 'Occupant'
@@ -763,23 +811,23 @@ msgstr ""
 msgid "Photo"
 msgstr ""
 
-#: skyeng_immo/sky_immo/api.py:878 skyeng_immo/sky_immo/api.py:885
-#: skyeng_immo/sky_immo/api.py:891 skyeng_immo/sky_immo/api.py:894
-#: skyeng_immo/sky_immo/api.py:899
+#: skyeng_immo/sky_immo/api.py:903 skyeng_immo/sky_immo/api.py:910
+#: skyeng_immo/sky_immo/api.py:916 skyeng_immo/sky_immo/api.py:919
+#: skyeng_immo/sky_immo/api.py:924
 msgid "Photo refused"
 msgstr ""
 
-#: skyeng_immo/sky_immo/api.py:890
+#: skyeng_immo/sky_immo/api.py:915
 #, python-brace-format
 msgid "Photo {0} could not be read. Please choose another one."
 msgstr ""
 
-#: skyeng_immo/sky_immo/api.py:880
+#: skyeng_immo/sky_immo/api.py:905
 #, python-brace-format
 msgid "Photo {0} is larger than {1} MB. Please choose a smaller one."
 msgstr ""
 
-#: skyeng_immo/sky_immo/api.py:877 skyeng_immo/sky_immo/api.py:898
+#: skyeng_immo/sky_immo/api.py:902 skyeng_immo/sky_immo/api.py:923
 #, python-brace-format
 msgid "Photo {0} is not an image. Only JPEG, PNG or WebP photos are accepted."
 msgstr ""
@@ -794,11 +842,11 @@ msgstr ""
 msgid "Place de parking"
 msgstr ""
 
-#: skyeng_immo/sky_immo/api.py:978
+#: skyeng_immo/sky_immo/api.py:1003
 msgid "Please choose the home concerned."
 msgstr ""
 
-#: skyeng_immo/sky_immo/api.py:961
+#: skyeng_immo/sky_immo/api.py:986
 msgid "Please describe the problem."
 msgstr ""
 
@@ -836,7 +884,7 @@ msgstr ""
 msgid "Redevance mensuelle"
 msgstr ""
 
-#: skyeng_immo/sky_immo/rent_payment.py:92
+#: skyeng_immo/sky_immo/rent_payment.py:105
 msgid "Reference too long"
 msgstr ""
 
@@ -1039,21 +1087,30 @@ msgstr ""
 msgid "Tenant"
 msgstr ""
 
-#: skyeng_immo/sky_immo/rent_payment.py:85
+#: skyeng_immo/sky_immo/request_payment.py:78
+msgid "The email could not be sent. Contact your property manager."
+msgstr ""
+
+#: skyeng_immo/sky_immo/rent_payment.py:96
 #, python-brace-format
 msgid "The payment date cannot be before the invoice date ({0})."
 msgstr ""
 
-#: skyeng_immo/sky_immo/rent_payment.py:82
+#: skyeng_immo/sky_immo/rent_payment.py:93
 msgid "The payment date cannot be in the future."
 msgstr ""
 
-#: skyeng_immo/sky_immo/rent_payment.py:91
+#: skyeng_immo/sky_immo/rent_payment.py:104
 #, python-brace-format
 msgid "The reference is too long: {0} characters at most."
 msgstr ""
 
-#: skyeng_immo/sky_immo/rent_payment.py:67
+#: skyeng_immo/sky_immo/request_payment.py:65
+msgid "The tenant of this lease has no email address. Ask your property manager to add one."
+msgstr ""
+
+#: skyeng_immo/sky_immo/rent_payment.py:78
+#: skyeng_immo/sky_immo/request_payment.py:53
 msgid "This invoice is not due: it is already paid or cancelled."
 msgstr ""
 
@@ -1061,11 +1118,11 @@ msgstr ""
 msgid "This request is no longer awaiting approval."
 msgstr ""
 
-#: skyeng_immo/sky_immo/api.py:930
+#: skyeng_immo/sky_immo/api.py:955
 msgid "Too many photos"
 msgstr ""
 
-#: skyeng_immo/sky_immo/api.py:958
+#: skyeng_immo/sky_immo/api.py:983
 msgid "Too many requests in one hour. Please call your property manager."
 msgstr ""
 
@@ -1109,11 +1166,11 @@ msgstr ""
 msgid "Unknown maintenance status: {0}"
 msgstr ""
 
-#: skyeng_immo/sky_immo/api.py:726
+#: skyeng_immo/sky_immo/api.py:751
 msgid "Unknown space."
 msgstr ""
 
-#: skyeng_immo/sky_immo/api.py:137
+#: skyeng_immo/sky_immo/api.py:138
 msgid "Unsupported language"
 msgstr ""
 
@@ -1165,20 +1222,20 @@ msgstr ""
 msgid "Welcome to Sky-immo"
 msgstr ""
 
-#: skyeng_immo/sky_immo/api.py:930
+#: skyeng_immo/sky_immo/api.py:955
 #, python-brace-format
 msgid "You can add up to {0} photos."
 msgstr ""
 
-#: skyeng_immo/sky_immo/api.py:972
+#: skyeng_immo/sky_immo/api.py:997
 msgid "You can only report a problem on a home you currently rent."
 msgstr ""
 
-#: skyeng_immo/sky_immo/api.py:62
+#: skyeng_immo/sky_immo/api.py:63
 msgid "You do not have access to this page."
 msgstr ""
 
-#: skyeng_immo/sky_immo/api.py:836
+#: skyeng_immo/sky_immo/api.py:861
 msgid "You do not have access to this photo."
 msgstr ""
 

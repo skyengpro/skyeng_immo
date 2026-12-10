@@ -1,6 +1,8 @@
-"""The three Sky Immo emails that follow invoices and payments (EP-01, "Emails").
+"""The Sky Immo emails that follow invoices and payments (EP-01, "Emails").
 
 * reminder to the tenant a few days before a due date (hourly job, once per invoice);
+* payment request (with an online payment link) or reminder the landlord sends from the app
+  (:mod:`.request_payment`);
 * receipt to the tenant when a payment is recorded, in the desk or by the landlord in the app;
 * notice to the landlord when a payment is recorded in the desk.
 
@@ -39,6 +41,40 @@ TEMPLATES = {
 			"<b>{{ due_date }}</b>. Amount left to pay: <b>{{ amount }}</b>.</p>"
 			"<p>Invoice no. {{ invoice }}.</p>"
 			'<p><a href="{{ app_url }}">Open Sky Immo</a></p>',
+		),
+	},
+	"Payment request": {
+		"fr": (
+			"Demande de paiement : loyer de {{ amount }}, facture {{ invoice }}",
+			"<p>Bonjour {{ name }},</p>"
+			"<p>Votre bailleur vous demande de payer votre loyer pour <b>{{ property }}</b> ({{ period }}).</p>"
+			"<p>Facture n° {{ invoice }}. Montant restant à payer : <b>{{ amount }}</b>. "
+			"Échéance : <b>{{ due_date }}</b>.</p>"
+			'<p><a href="{{ payment_url }}">Payer en ligne</a></p>',
+		),
+		"en": (
+			"Payment request: rent of {{ amount }}, invoice {{ invoice }}",
+			"<p>Hello {{ name }},</p>"
+			"<p>Your landlord asks you to pay your rent for <b>{{ property }}</b> ({{ period }}).</p>"
+			"<p>Invoice no. {{ invoice }}. Amount left to pay: <b>{{ amount }}</b>. "
+			"Due date: <b>{{ due_date }}</b>.</p>"
+			'<p><a href="{{ payment_url }}">Pay online</a></p>',
+		),
+	},
+	"Payment reminder": {
+		"fr": (
+			"Rappel de votre bailleur : loyer de {{ amount }}, facture {{ invoice }}",
+			"<p>Bonjour {{ name }},</p>"
+			"<p>Votre bailleur vous rappelle de payer votre loyer pour <b>{{ property }}</b> ({{ period }}).</p>"
+			"<p>Facture n° {{ invoice }}. Montant restant à payer : <b>{{ amount }}</b>. "
+			"Échéance : <b>{{ due_date }}</b>.</p>",
+		),
+		"en": (
+			"Reminder from your landlord: rent of {{ amount }}, invoice {{ invoice }}",
+			"<p>Hello {{ name }},</p>"
+			"<p>Your landlord reminds you to pay your rent for <b>{{ property }}</b> ({{ period }}).</p>"
+			"<p>Invoice no. {{ invoice }}. Amount left to pay: <b>{{ amount }}</b>. "
+			"Due date: <b>{{ due_date }}</b>.</p>",
 		),
 	},
 	"Receipt": {
@@ -258,6 +294,44 @@ def _property_label(property_name: str | None) -> str:
 	return f"{parent} · {property_name}" if parent else property_name
 
 
+# Sales Invoice fields `invoice_context` reads.
+INVOICE_CONTEXT_FIELDS = (
+	"name",
+	"lease",
+	"due_date",
+	"from_date",
+	"to_date",
+	"outstanding_amount",
+	"currency",
+)
+
+
+def invoice_context(invoice, **extra):
+	"""`context(lang)` for an email about one rent invoice, as `send` expects it.
+
+	`invoice` holds INVOICE_CONTEXT_FIELDS; `extra` is added as is (e.g. the payment link).
+	"""
+	property_name = frappe.db.get_value("Lease", invoice.lease, "property")
+
+	def context(lang):
+		period = (
+			f"{formatdate(invoice.from_date)} – {formatdate(invoice.to_date)}"
+			if invoice.from_date and invoice.to_date
+			else ""
+		)
+		return {
+			"amount": _money(invoice.outstanding_amount, invoice.currency),
+			"due_date": formatdate(getdate(invoice.due_date)),
+			"property": _property_label(property_name),
+			"period": period,
+			"invoice": invoice.name,
+			"app_url": get_url(APP_ROUTE),
+			**extra,
+		}
+
+	return context
+
+
 def on_payment_entry_submit(doc, method=None):
 	"""doc_events hook: queue the receipt and the landlord notice after the commit."""
 	if doc.payment_type != "Receive" or doc.party_type != "Customer" or frappe.flags.mute_emails:
@@ -345,6 +419,7 @@ def send_due_reminders():
 	A window, not an exact date: without a Payment Terms Template, PropMS invoices are due on the
 	day they are created (at noon), and a run the scheduler misses must not lose its reminders. The day a
 	reminder goes out is kept on the invoice (``sky_immo_reminder_sent_on``), so it goes only once.
+	It goes to the tenants of the lease, not to the invoice's customer, who pays and may be someone else.
 	"""
 	invoices = frappe.get_all(
 		"Sales Invoice",
@@ -356,39 +431,27 @@ def send_due_reminders():
 			"due_date": ["between", [today(), add_days(today(), REMINDER_DAYS)]],
 			"sky_immo_reminder_sent_on": ["is", "not set"],
 		},
-		fields=[
-			"name",
-			"customer",
-			"lease",
-			"due_date",
-			"from_date",
-			"to_date",
-			"outstanding_amount",
-			"currency",
-		],
+		fields=list(INVOICE_CONTEXT_FIELDS),
 		ignore_permissions=True,
 	)
+	tenants = dict(
+		frappe.get_all(
+			"Lease",
+			filters={"name": ["in", list({invoice.lease for invoice in invoices}) or [""]]},
+			fields=["name", "lease_customer"],
+			as_list=True,
+		)
+	)
 	for invoice in invoices:
-		property_name = frappe.db.get_value("Lease", invoice.lease, "property")
-
-		def context(lang, invoice=invoice, property_name=property_name):
-			period = (
-				f"{formatdate(invoice.from_date)} – {formatdate(invoice.to_date)}"
-				if invoice.from_date and invoice.to_date
-				else ""
-			)
-			return {
-				"amount": _money(invoice.outstanding_amount, invoice.currency),
-				"due_date": formatdate(getdate(invoice.due_date)),
-				"property": _property_label(property_name),
-				"period": period,
-				"invoice": invoice.name,
-				"app_url": get_url(APP_ROUTE),
-			}
-
+		tenant = tenants.get(invoice.lease)
+		if not tenant:
+			continue
 		try:
 			sent = send(
-				"Due reminder", tenant_recipients(invoice.customer), context, ("Sales Invoice", invoice.name)
+				"Due reminder",
+				tenant_recipients(tenant),
+				invoice_context(invoice),
+				("Sales Invoice", invoice.name),
 			)
 			if sent:
 				frappe.db.set_value(

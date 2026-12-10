@@ -3,7 +3,8 @@
 Each one reads the signed-in user's scope first (:func:`skyeng_immo.access.get_scope`, the one
 computation of what a user may see) and only ever returns records inside it. Landlords and tenants have no other access
 to PropMS or ERPNext data. The writes a landlord or tenant can make are maintenance requests and
-decisions, a landlord marking a rent invoice as paid, and their own language preference.
+decisions, a landlord marking a rent invoice as paid or requesting its payment, and their own language
+preference.
 """
 
 import base64
@@ -33,7 +34,7 @@ from PIL import Image
 from skyeng_immo import access
 from skyeng_immo.access import Scope
 
-from . import data, maintenance, rent_payment
+from . import data, maintenance, rent_payment, request_payment
 
 LANGUAGES = ("fr", "en")
 MAX_PHOTOS = 2
@@ -556,13 +557,25 @@ def get_invoice(name: str) -> dict:
 	summary = data.invoice_summaries(
 		{**_invoice_filters(scope), "name": name}, _all_lease_properties(scope), {}, getdate(today())
 	)[0]
-	# Same roles as `mark_invoice_paid`'s `_scope("owner")`.
+	# Same roles as `mark_invoice_paid`'s and `request_invoice_payment`'s `_scope("owner")`.
 	owner_side = access.is_manager(scope.user) or access.LANDLORD in frappe.get_roles(scope.user)
 	return {
 		**summary,
 		"items": data.invoice_items(name),
 		"payments": data.payments_for([name]),
 		"canMarkPaid": owner_side and rent_payment.can_mark_paid(name, scope.user),
+		"paymentRequest": _payment_request_state(name)
+		if owner_side and request_payment.can_request_payment(name, scope.user)
+		else None,
+	}
+
+
+def _payment_request_state(name: str) -> dict:
+	"""Last request date, and whether another may go today: decided here, in the site's time zone."""
+	requested_on = frappe.db.get_value("Sales Invoice", name, request_payment.REQUESTED_ON)
+	return {
+		"lastOn": data.iso(requested_on),
+		"availableToday": not request_payment.requested_today(requested_on),
 	}
 
 
@@ -574,6 +587,16 @@ def mark_invoice_paid(name: str, posting_date: str | None = None, reference: str
 		_not_found()
 	rent_payment.mark_paid(name, posting_date or today(), reference)
 	return get_invoice(name)
+
+
+@frappe.whitelist(methods=["POST"])
+def request_invoice_payment(name: str) -> dict:
+	"""The landlord asks the tenants to pay: a payment link with a gateway, else a reminder."""
+	scope = _scope("owner")
+	if not _can_see_invoice(scope, name):
+		_not_found()
+	sent = request_payment.request_payment(name)
+	return {**get_invoice(name), "sent": sent}
 
 
 @frappe.whitelist(methods=["GET"])

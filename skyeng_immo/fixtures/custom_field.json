@@ -84,6 +84,21 @@
  },
  {
   "doctype": "Custom Field",
+  "dt": "Sales Invoice",
+  "read_only": 1,
+  "allow_on_submit": 1,
+  "module": "Immobilier",
+  "no_copy": 1,
+  "print_hide": 1,
+  "name": "Sales Invoice-sky_immo_payment_requested_on",
+  "fieldname": "sky_immo_payment_requested_on",
+  "label": "Payment last requested on",
+  "fieldtype": "Date",
+  "depends_on": "eval:doc.sky_immo_payment_requested_on",
+  "insert_after": "sky_immo_reminder_sent_on"
+ },
+ {
+  "doctype": "Custom Field",
   "dt": "Payment Entry",
   "read_only": 1,
   "module": "Immobilier",

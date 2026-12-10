@@ -15,6 +15,7 @@ from frappe.utils import formatdate, getdate, today
 from skyeng_immo.user_context import as_administrator
 
 from .maintenance import effective_owner, is_linked_to
+from .online_payment import open_requests
 
 REFERENCE_MAX_LENGTH = 140  # Payment Entry.reference_no is a Data field
 
@@ -28,20 +29,26 @@ def _settings() -> frappe._dict:
 	)
 
 
-def _owner_of_invoice(lease: str | None) -> str | None:
+def owner_of_invoice(lease: str | None) -> str | None:
 	return effective_owner(frappe.db.get_value("Lease", lease, "property")) if lease else None
 
 
-def can_mark_paid(invoice: str, user: str) -> bool:
-	"""Show the button: the setting is on, the invoice is due, and the user is linked to its owner."""
-	if not _settings().enabled:
-		return False
+def owns_due_invoice(invoice: str, user: str) -> bool:
+	"""The invoice is due and the user is linked to the owner of its property.
+
+	Also the rule of "Request payment" (`request_payment.py`).
+	"""
 	row = frappe.db.get_value(
 		"Sales Invoice", invoice, ["lease", "outstanding_amount", "docstatus"], as_dict=True
 	)
 	if not row or row.docstatus != 1 or row.outstanding_amount <= 0:
 		return False
-	return is_linked_to(user, _owner_of_invoice(row.lease))
+	return is_linked_to(user, owner_of_invoice(row.lease))
+
+
+def can_mark_paid(invoice: str, user: str) -> bool:
+	"""Show the button: the setting is on, the invoice is due, and the user is linked to its owner."""
+	return _settings().enabled and owns_due_invoice(invoice, user)
 
 
 def mark_paid(invoice: str, posting_date: str, reference: str | None = None) -> str:
@@ -59,7 +66,7 @@ def mark_paid(invoice: str, posting_date: str, reference: str | None = None) -> 
 		as_dict=True,
 		for_update=True,
 	)
-	if not row or not is_linked_to(user, _owner_of_invoice(row.lease)):
+	if not row or not is_linked_to(user, owner_of_invoice(row.lease)):
 		frappe.throw(
 			_("Only the owner of the property can mark this invoice as paid."), frappe.PermissionError
 		)
@@ -98,7 +105,7 @@ def mark_paid(invoice: str, posting_date: str, reference: str | None = None) -> 
 			title=_("Reference too long"),
 		)
 
-	requests = _open_online_requests(invoice)
+	requests = open_requests(invoice)
 
 	from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
 
@@ -123,54 +130,3 @@ def mark_paid(invoice: str, posting_date: str, reference: str | None = None) -> 
 		_("Marked as paid by {0} in Sky Immo ({1}).").format(frappe.utils.get_fullname(user), pe.name),
 	)
 	return pe.name
-
-
-def _open_online_requests(invoice: str) -> list[str]:
-	"""Payment Requests of the invoice to cancel before recording; refuse while a payment is underway.
-
-	Only with local_payments: its sessions say whether the tenant is paying online right now.
-	"""
-	if "local_payments" not in frappe.get_installed_apps():
-		return []
-	from local_payments import lifecycle
-	from local_payments.reconcile import AUTH_DONE
-
-	requests = frappe.get_all(
-		"Payment Request",
-		filters={
-			"reference_doctype": "Sales Invoice",
-			"reference_name": invoice,
-			"docstatus": 1,
-			"status": ["!=", "Paid"],
-		},
-		pluck="name",
-	)
-	if not requests:
-		return []
-	underway = _("An online payment is in progress on this invoice. Try again later.")
-	try:
-		# No wait: local_payments locks a session, then the invoice; this side already holds the invoice.
-		sessions = frappe.db.get_values(
-			"Local Payment",
-			{"reference_doctype": "Payment Request", "reference_docname": ["in", requests]},
-			["name", "status", "authorization"],
-			as_dict=True,
-			for_update=True,
-			wait=False,
-		)
-	except frappe.QueryTimeoutError:
-		frappe.throw(underway, title=_("Payment in progress"))
-
-	if any(s.status == lifecycle.PAID and s.authorization != AUTH_DONE for s in sessions) or (
-		sessions
-		and frappe.db.exists(
-			"Local Payment Attempt",
-			{
-				"parenttype": "Local Payment",
-				"parent": ["in", [s.name for s in sessions]],
-				"status": ["in", [lifecycle.INITIATED, lifecycle.PENDING, lifecycle.UNRESOLVED]],
-			},
-		)
-	):
-		frappe.throw(underway, title=_("Payment in progress"))
-	return requests

@@ -1260,3 +1260,42 @@ msgstr "La référence est trop longue : {0} caractères au maximum."
 
 msgid "This invoice is not due: it is already paid or cancelled."
 msgstr "Cette facture n'est pas due : elle est déjà payée ou annulée."
+
+msgid "A payment request on this invoice is being handled in the desk. Contact your property manager."
+msgstr "Une demande de paiement sur cette facture est en cours de traitement par le gestionnaire. Contactez votre gestionnaire."
+
+msgid "Already requested today"
+msgstr "Déjà demandé aujourd'hui"
+
+msgid "Email not sent"
+msgstr "E-mail non envoyé"
+
+msgid "No email address"
+msgstr "Aucune adresse e-mail"
+
+msgid "Online payment is not available for this invoice right now. Contact your property manager."
+msgstr "Le paiement en ligne n'est pas disponible pour cette facture pour le moment. Contactez votre gestionnaire."
+
+msgid "Online payment unavailable"
+msgstr "Paiement en ligne indisponible"
+
+msgid "Only the owner of the property can request payment of this invoice."
+msgstr "Seul le propriétaire du bien peut demander le paiement de cette facture."
+
+msgid "Payment last requested on"
+msgstr "Dernière demande de paiement le"
+
+msgid "Payment of this invoice was already requested today. You can ask again tomorrow."
+msgstr "Le paiement de cette facture a déjà été demandé aujourd'hui. Vous pourrez le redemander demain."
+
+msgid "Payment request in the desk"
+msgstr "Demande de paiement en cours chez le gestionnaire"
+
+msgid "Payment requested by {0} in Sky Immo."
+msgstr "Paiement demandé par {0} dans Sky Immo."
+
+msgid "The email could not be sent. Contact your property manager."
+msgstr "L'e-mail n'a pas pu être envoyé. Contactez votre gestionnaire."
+
+msgid "The tenant of this lease has no email address. Ask your property manager to add one."
+msgstr "Le locataire de ce bail n'a pas d'adresse e-mail. Demandez à votre gestionnaire d'en ajouter une."

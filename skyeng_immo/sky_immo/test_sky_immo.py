@@ -747,6 +747,21 @@ class TestSkyImmo(IntegrationTestCase):
 		send_due_reminders()
 		self.assertEqual(len(self._reminders(self.inv_b)), 1)
 
+	def test_due_reminder_goes_to_the_tenant_of_the_lease_not_the_payer(self):
+		# Billed in the desk to another customer, who has an app account of their own.
+		frappe.db.set_value(
+			"Sales Invoice",
+			self.inv_b,
+			{"customer": self.tenant_1, "due_date": add_days(today(), 5), "sky_immo_reminder_sent_on": None},
+		)
+		frappe.db.delete("Email Queue", {"reference_doctype": "Sales Invoice", "reference_name": self.inv_b})
+		send_due_reminders()
+		queued = self._reminders(self.inv_b)
+		self.assertEqual(
+			frappe.get_all("Email Queue Recipient", filters={"parent": ["in", queued]}, pluck="recipient"),
+			[self.user_t2],
+		)
+
 	def test_due_reminder_for_rent_due_the_day_it_is_invoiced(self):
 		"""PropMS invoices without payment terms are due on their posting date, created at noon."""
 		# The job runs hourly, so an invoice created after a run is still caught the same day.

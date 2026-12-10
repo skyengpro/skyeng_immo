@@ -2,7 +2,7 @@
 
 This document describes how each role uses the app in the two operating modes defined in EP-01. The screens to build are shown separately, in `screens-immo-mode-a.mermaid` and `screens-immo-mode-b.mermaid`.
 
-Online payment is not covered. Until it is designed, the property manager records each payment received (cash, bank transfer, MoMo outside the app) in the desk.
+The property manager records each payment received outside the app (cash, bank transfer, MoMo) in the desk. Online payment goes through `local_payments`, for landlords who have a gateway (rent payment ADR): for now a landlord's payment request emails the link; the tenant's own "Pay" button is still to come.
 
 ## Roles and access
 
@@ -22,7 +22,7 @@ A person who is both landlord and tenant gets both spaces and switches between t
 
 After sign-in, a landlord or a tenant opens the app. The property manager opens the app in mode B and the desk in mode A. In mode A, `/sky-immo` sends the property manager to the desk.
 
-Management happens in the desk: landlords, properties, leases, tenants, accounts and payments. The app has two actions, both about maintenance: the tenant creates a request and marks it completed, and the landlord approves or rejects it.
+Management happens in the desk: landlords, properties, leases, tenants, accounts and payments. The app's actions are about maintenance (the tenant creates a request and marks it completed, the landlord approves or rejects it) and rent (the landlord requests payment of a due invoice, or marks it as paid).
 
 ## 1. Onboarding
 
@@ -105,6 +105,15 @@ sequenceDiagram
 
     D->>D: On the schedule date, generates the invoice and submits it
     D-->>L: Reminder email once the due date is five days away or less
+    opt The landlord requests payment in the app (at most once a day per invoice)
+        B->>D: Request payment on a due invoice
+        alt The landlord has a gateway
+            D-->>L: Email with the invoice number, amount, due date and a link to pay online
+            Note over L,D: Paid through the link, the payment request is settled by local_payments and ERPNext books the payment.
+        else No gateway
+            D-->>L: Reminder email with the invoice number, amount and due date, no link
+        end
+    end
     alt The tenant pays
         L->>G: Pays outside the app (cash, transfer, MoMo)
         G->>D: Records the payment against the invoice
@@ -121,13 +130,17 @@ sequenceDiagram
     end
 ```
 
-The reminder goes once per unpaid invoice, from an hourly check, as soon as its due date is at most five days away. This includes an invoice due the day it is issued, the default when the customer has no payment terms. The day it was sent is shown on the invoice in the desk (Rent reminder sent on). It goes to the tenant's app accounts, or to the Customer's own email when they have none.
+The reminder goes once per unpaid invoice, from an hourly check, as soon as its due date is at most five days away. This includes an invoice due the day it is issued, the default when the customer has no payment terms. The day it was sent is shown on the invoice in the desk (Rent reminder sent on). It goes to the tenant of the lease (its `lease_customer`), never to a third party who pays the invoice: to their app accounts, or to the Customer's own email when they have none.
 
 In the app, each paid invoice offers its receipt (the Payment Entry) for download, as long as the payment settles only invoices the person may see.
 
 In mode B, a landlord exists only for properties managed for a third party. For the customer's own properties, the payment notice goes to the property manager.
 
 "Mark as paid" shows on a due invoice when "Allow landlords to mark invoices as paid" is checked in Sky Immo Settings, to a portal user of the property's owner, the same rule as maintenance decisions. In mode B, the property manager confirms on the customer's own properties as a portal user of its Customer. The app records one Payment Entry for the whole amount left to pay, with the mode "Payment outside the app", on the company's direct-collection account, and keeps who confirmed it (Confirmed in Sky Immo by). The date defaults to today, and can be neither in the future nor before the invoice date. The request is refused while an online payment on the invoice is in progress or not yet booked (with local_payments); otherwise its open payment requests are cancelled first, so an old payment link stops working. Invoices and receipts show how they were paid, on both the landlord and the tenant screens.
+
+"Request payment" shows on a due invoice to the same users as "Mark as paid", whatever the settings: a portal user of the property's owner, so in mode B the property manager on the customer's own properties. The email goes to the tenants of the lease (its `lease_customer`: their app accounts, else the Customer's own email), never to a third party who pays the invoice. The request is refused when the lease has no tenant with an email address, and when one was already sent that day; the day of the last request is shown on the invoice, in the app and in the desk (Payment last requested on).
+
+With a gateway (local_payments installed and the landlord listed in the gateways of Sky Immo Settings), the app creates a Payment Request for the whole amount left to pay, with the landlord's Payment Gateway Account and the mode "Payment through a gateway", and ERPNext sends no email of its own. An open request with the same gateway account and amount is reused; one with another amount or gateway, or a failed one, is cancelled and replaced, which closes its link. The request is refused while an online payment on the invoice is in progress or not yet booked, while staff handle a payment request of the invoice in the desk (a draft, or Initiated, Partially Paid, Payment Ordered), and when the gateway cannot be used (account deleted, gateway disabled, no online mode of payment): the landlord is told to contact the property manager, and no reminder goes in its place. Without local_payments, every request is a plain reminder.
 
 ## 3. Maintenance request: Issue in ERPNext (both modes)
 
@@ -174,7 +187,7 @@ Only a user linked to the owner of the property decides: a portal user of the Cu
 
 ## 4. Landlord (both modes)
 
-The landlord consults their properties and tenants, and decides on maintenance requests. They record no payment, tenant or lease.
+The landlord consults their properties and tenants, decides on maintenance requests, and on a due invoice requests payment or marks it as paid (section 2). They record no tenant or lease.
 
 ```mermaid
 sequenceDiagram
@@ -221,6 +234,7 @@ sequenceDiagram
     A-->>G: Same lists as for the landlord. Properties and tenants of the customer's own Customer apart from those of third-party landlords, grouped by landlord
     G->>A: Approves or rejects a request on one of the customer's own properties (as a portal user of the customer's Customer)
     A->>D: Status updated
+    G->>A: Requests payment of a due invoice, or marks it as paid, on the customer's own properties (same rule, section 2)
     Note over G,D: Anything else is changed in the desk, with the same account.
 ```
 
