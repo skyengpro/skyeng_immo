@@ -93,7 +93,7 @@ Staff invite a person from the desk: they open the Customer and click **Invite t
 
 ## 2. Invoicing and payment (both modes)
 
-PropMS generates invoices from each lease's schedule. The property manager records payments received. The app only shows the result.
+PropMS generates invoices from each lease's schedule. The property manager records payments received. When Sky Immo Settings allow it, the landlord can also mark a due invoice as paid from the app.
 
 ```mermaid
 sequenceDiagram
@@ -111,6 +111,11 @@ sequenceDiagram
         D-->>L: Receipt by email
         D-->>B: Payment notice by email
         Note over L,B: In the app, the invoice shows as paid and the receipt can be downloaded.
+    else The tenant pays the landlord directly
+        L->>B: Pays in cash or by MoMo transfer
+        B->>D: Marks the invoice as paid in the app, with the date and an optional reference
+        D-->>L: Receipt by email
+        Note over B,D: No payment notice to the landlord. The property manager cancels a mistaken payment in the desk.
     else No payment by the due date
         Note over D,B: The invoice stays unpaid. It appears in overdue invoices on the landlord's home and in the tenant's balance due.
     end
@@ -121,6 +126,8 @@ The reminder goes once per unpaid invoice, from an hourly check, as soon as its 
 In the app, each paid invoice offers its receipt (the Payment Entry) for download, as long as the payment settles only invoices the person may see.
 
 In mode B, a landlord exists only for properties managed for a third party. For the customer's own properties, the payment notice goes to the property manager.
+
+"Mark as paid" shows on a due invoice when "Allow landlords to mark invoices as paid" is checked in Sky Immo Settings, to a portal user of the property's owner, the same rule as maintenance decisions. In mode B, the property manager confirms on the customer's own properties as a portal user of its Customer. The app records one Payment Entry for the whole amount left to pay, with the mode "Payment outside the app", on the company's direct-collection account, and keeps who confirmed it (Confirmed in Sky Immo by). The date defaults to today, and can be neither in the future nor before the invoice date. The request is refused while an online payment on the invoice is in progress or not yet booked (with local_payments); otherwise its open payment requests are cancelled first, so an old payment link stops working. Invoices and receipts show how they were paid, on both the landlord and the tenant screens.
 
 ## 3. Maintenance request: Issue in ERPNext (both modes)
 

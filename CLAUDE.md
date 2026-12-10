@@ -29,7 +29,7 @@ One app serves every role. The signed-in person's role decides the home screen a
 
 | Role | Sees | Can do in the app |
 | --- | --- | --- |
-| Landlord | Properties they own (`unit_owner`), their units, tenants, leases, invoices | Approve or reject maintenance requests |
+| Landlord | Properties they own (`unit_owner`), their units, tenants, leases, invoices | Approve or reject maintenance requests, mark a due invoice as paid (when the setting allows) |
 | Tenant | Units on their leases (possibly several), leases, invoices, receipts | Create a maintenance request, mark it completed |
 | Property Manager (mode B only) | Every property on the site, grouped by landlord | Same screens as the landlord, over the whole site |
 
@@ -51,11 +51,12 @@ rules are the same in both modes.
 
 ## Scope: what the app does NOT do
 
-- No payment recording and no online payment yet. Staff record payments in the desk (cash,
-  transfer, MoMo outside the app). The app only shows invoice status and downloads invoices and
-  receipts. The rent payment ADR changes this in four tickets; only its settings exist so far.
+- No online payment yet. Staff record payments in the desk (cash, transfer, MoMo outside the app).
+  The one payment the app records is the landlord's "Mark as paid" (rent payment ADR, ticket 2,
+  `sky_immo/rent_payment.py`). Tickets 3 and 4 of that ADR are still to come.
 - No creation or editing of landlords, properties, leases, tenants or accounts. That is the desk.
-- Maintenance is the only write path: tenant creates and completes, landlord approves or rejects.
+- Writes: maintenance (tenant creates and completes, landlord approves or rejects) and the
+  landlord's "Mark as paid".
   Statuses: `Awaiting approval` -> `In progress` or `Rejected` -> `Completed`. The work itself is
   organised outside the app.
 
@@ -76,6 +77,9 @@ rules are the same in both modes.
   `api.py` and in `sky_immo/api.py` (the app screens) starts from it; landlord screens use
   `owner_side`, tenant screens `tenant_side`. Never add a second scope computation.
   `sky_immo/maintenance.py` holds the approve, reject and complete decisions.
+  `sky_immo/rent_payment.py` holds "Mark as paid"; it builds the Payment Entry as Administrator
+  (`user_context.as_administrator`) after the scope check, because ERPNext's `get_payment_entry`
+  checks doctype permissions with no flag to skip them.
   `invitation.py` backs the "Invite to Sky-immo" button
   (`public/js/customer.js`). `navigation.py` holds the apps tile, the landing page and the default app.
 - `Sky Immo Settings` (Single, module `Immobilier`): operating mode of the site (System Manager and

@@ -2,8 +2,8 @@
 
 Each one reads the signed-in user's scope first (:func:`skyeng_immo.access.get_scope`, the one
 computation of what a user may see) and only ever returns records inside it. Landlords and tenants have no other access
-to PropMS or ERPNext data. The only write a landlord or tenant can make is
-the tenant's maintenance request, plus their own language preference.
+to PropMS or ERPNext data. The writes a landlord or tenant can make are maintenance requests and
+decisions, a landlord marking a rent invoice as paid, and their own language preference.
 """
 
 import base64
@@ -33,7 +33,7 @@ from PIL import Image
 from skyeng_immo import access
 from skyeng_immo.access import Scope
 
-from . import data, maintenance
+from . import data, maintenance, rent_payment
 
 LANGUAGES = ("fr", "en")
 MAX_PHOTOS = 2
@@ -497,19 +497,24 @@ def list_invoices(tab: str = "unpaid") -> list[dict]:
 	filters["outstanding_amount"] = [">", 0] if tab == "unpaid" else ["<=", 0]
 	invoices = data.invoice_summaries(filters, _all_lease_properties(scope), {}, getdate(today()))
 	if tab != "unpaid":
-		receipts = _receipts(scope, [invoice["id"] for invoice in invoices])
+		payments = data.payments_for([invoice["id"] for invoice in invoices])
+		receipts = _receipts(scope, payments)
 		for invoice in invoices:
 			invoice["receipts"] = receipts.get(invoice["id"], [])
+			# How it was paid, one entry per mode of payment.
+			modes = {
+				p["mode"]: p["paidBy"] for p in payments if p["invoiceId"] == invoice["id"] and p["mode"]
+			}
+			invoice["paidWith"] = [{"mode": mode, "paidBy": paid_by} for mode, paid_by in modes.items()]
 	return invoices
 
 
-def _receipts(scope: Scope, invoice_names: list[str]) -> dict[str, list[str]]:
-	"""Invoice -> the Payment Entries (receipts) the user may download for it.
+def _receipts(scope: Scope, payments: list[dict]) -> dict[str, list[str]]:
+	"""Invoice -> the Payment Entries (receipts) the user may download for it, from `data.payments_for`.
 
 	Same rule as `download("receipt")`: a receipt is offered only when every invoice it settles is
 	in the user's scope.
 	"""
-	payments = data.payments_for(invoice_names)
 	if not payments:
 		return {}
 	entries = {p["id"] for p in payments}
@@ -551,7 +556,24 @@ def get_invoice(name: str) -> dict:
 	summary = data.invoice_summaries(
 		{**_invoice_filters(scope), "name": name}, _all_lease_properties(scope), {}, getdate(today())
 	)[0]
-	return {**summary, "items": data.invoice_items(name), "payments": data.payments_for([name])}
+	# Same roles as `mark_invoice_paid`'s `_scope("owner")`.
+	owner_side = access.is_manager(scope.user) or access.LANDLORD in frappe.get_roles(scope.user)
+	return {
+		**summary,
+		"items": data.invoice_items(name),
+		"payments": data.payments_for([name]),
+		"canMarkPaid": owner_side and rent_payment.can_mark_paid(name, scope.user),
+	}
+
+
+@frappe.whitelist(methods=["POST"])
+def mark_invoice_paid(name: str, posting_date: str | None = None, reference: str | None = None) -> dict:
+	"""The landlord records rent they received outside the app; the invoice is then paid."""
+	scope = _scope("owner")
+	if not _can_see_invoice(scope, name):
+		_not_found()
+	rent_payment.mark_paid(name, posting_date or today(), reference)
+	return get_invoice(name)
 
 
 @frappe.whitelist(methods=["GET"])

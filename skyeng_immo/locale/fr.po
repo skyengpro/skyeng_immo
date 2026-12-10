@@ -1209,3 +1209,54 @@ msgid ""
 " meme site."
 msgstr ""
 
+
+msgid "An online payment is in progress on this invoice. Try again later."
+msgstr "Un paiement en ligne est en cours sur cette facture. Réessayez plus tard."
+
+msgid "Company {0} has no direct-collection account. Ask your property manager."
+msgstr "La société {0} n'a pas de compte d'encaissement direct. Contactez votre gestionnaire."
+
+msgid "Confirmed in Sky Immo by"
+msgstr "Confirmé dans Sky Immo par"
+
+msgid "Invalid date"
+msgstr "Date invalide"
+
+msgid "Landlords cannot mark invoices as paid on this site."
+msgstr "Les bailleurs ne peuvent pas marquer les factures comme payées sur ce site."
+
+msgid "Marked as paid by {0} in Sky Immo ({1})."
+msgstr "Marquée comme payée par {0} dans Sky Immo ({1})."
+
+msgid "No mode of payment is set for payments outside the app. Ask your property manager."
+msgstr "Aucun mode de paiement n'est défini pour les paiements hors de l'application. Contactez votre gestionnaire."
+
+msgid "Not available"
+msgstr "Non disponible"
+
+msgid "Not configured"
+msgstr "Non configuré"
+
+msgid "Not due"
+msgstr "Facture non due"
+
+msgid "Only the owner of the property can mark this invoice as paid."
+msgstr "Seul le propriétaire du bien peut marquer cette facture comme payée."
+
+msgid "Payment in progress"
+msgstr "Paiement en cours"
+
+msgid "Reference too long"
+msgstr "Référence trop longue"
+
+msgid "The payment date cannot be before the invoice date ({0})."
+msgstr "La date du paiement ne peut pas précéder la date de la facture ({0})."
+
+msgid "The payment date cannot be in the future."
+msgstr "La date du paiement ne peut pas être dans le futur."
+
+msgid "The reference is too long: {0} characters at most."
+msgstr "La référence est trop longue : {0} caractères au maximum."
+
+msgid "This invoice is not due: it is already paid or cancelled."
+msgstr "Cette facture n'est pas due : elle est déjà payée ou annulée."

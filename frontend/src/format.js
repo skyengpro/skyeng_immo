@@ -43,6 +43,13 @@ export function period(start, end) {
   return t('{0} to {1}', date(start), date(end))
 }
 
+/** How a payment was made: the two rent modes of Sky Immo Settings by name, any other mode as recorded. */
+export function paymentMode(p) {
+  if (p.paidBy === 'landlord') return t('Paid directly to the landlord')
+  if (p.paidBy === 'online') return t('Paid online')
+  return p.mode
+}
+
 export function today() {
   const d = new Date()
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`

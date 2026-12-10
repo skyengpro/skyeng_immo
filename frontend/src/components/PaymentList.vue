@@ -5,7 +5,7 @@
       <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-ok-soft"><span class="lucide-banknote size-[18px] text-ok" /></span>
       <div class="min-w-0 flex-1">
         <p class="text-[14.5px] font-semibold text-ink">{{ t('Paid on {0}', date(p.date)) }}</p>
-        <p class="truncate text-[12.5px] text-ink-mute">{{ [p.mode, p.reference, showInvoice && p.invoiceId].filter(Boolean).join(' · ') }}</p>
+        <p class="truncate text-[12.5px] text-ink-mute">{{ [paymentMode(p), p.reference, showInvoice && p.invoiceId].filter(Boolean).join(' · ') }}</p>
       </div>
       <div class="flex shrink-0 flex-col items-end gap-1">
         <span class="whitespace-nowrap text-[14px] font-semibold text-ink tabular">{{ money(p.amount) }}</span>
@@ -20,7 +20,7 @@
 <script setup>
 import EmptyState from './EmptyState.vue'
 import { downloadUrl } from '@/api'
-import { date, money } from '@/format'
+import { date, money, paymentMode } from '@/format'
 import { t } from '@/i18n'
 
 defineProps({ payments: { type: Array, default: () => [] }, showInvoice: Boolean })
