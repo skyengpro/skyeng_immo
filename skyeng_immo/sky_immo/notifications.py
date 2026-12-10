@@ -1,7 +1,7 @@
 """The three Sky Immo emails that follow invoices and payments (EP-01, "Emails").
 
 * reminder to the tenant a few days before a due date (hourly job, once per invoice);
-* receipt to the tenant when a payment is recorded in the desk;
+* receipt to the tenant when a payment is recorded, in the desk or by the landlord in the app;
 * notice to the landlord when a payment is recorded in the desk.
 
 The invitation is Frappe's own welcome email (see :mod:`.invite`).
@@ -325,6 +325,10 @@ def send_payment_emails(payment_entry: str):
 
 	reference = ("Payment Entry", pe.name)
 	send("Receipt", tenant_recipients(invoices[0].customer), context_for(invoices), reference, attach=receipt)
+
+	# The landlord who confirmed the payment in the app needs no notice of it.
+	if pe.get("sky_immo_confirmed_by"):
+		return
 
 	# One notice per landlord, about their own invoices only: a tenant renting from two
 	# landlords may settle both in one payment, and neither may learn about the other.

@@ -81,5 +81,20 @@
   "fieldtype": "Date",
   "depends_on": "eval:doc.sky_immo_reminder_sent_on",
   "insert_after": "due_date"
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Payment Entry",
+  "read_only": 1,
+  "module": "Immobilier",
+  "no_copy": 1,
+  "print_hide": 1,
+  "name": "Payment Entry-sky_immo_confirmed_by",
+  "fieldname": "sky_immo_confirmed_by",
+  "label": "Confirmed in Sky Immo by",
+  "fieldtype": "Link",
+  "options": "User",
+  "depends_on": "eval:doc.sky_immo_confirmed_by",
+  "insert_after": "mode_of_payment"
  }
 ]

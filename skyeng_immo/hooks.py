@@ -143,6 +143,7 @@ fixtures = [
 					"Issue-sky_immo_decided_by",
 					"Issue-sky_immo_decided_on",
 					"Sales Invoice-sky_immo_reminder_sent_on",
+					"Payment Entry-sky_immo_confirmed_by",
 				],
 			]
 		],

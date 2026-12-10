@@ -15,6 +15,7 @@
             <Facts :items="facts" />
           </div>
           <div class="mt-5 grid gap-2">
+            <Btn v-if="isOwner && data.canMarkPaid" variant="brand" block icon="lucide-banknote" :label="t('Mark as paid')" @click="marking = true" />
             <Btn variant="primary" block icon="lucide-download" :label="t('Download the invoice')" :href="downloadUrl('invoice', data.id)" target="_blank" />
             <Btn v-if="isOwner && data.leaseId" block icon="lucide-user-round" :label="t('See the tenant')" :to="back" />
           </div>
@@ -44,17 +45,19 @@
         </section>
       </div>
     </div>
+    <MarkPaidSheet v-if="data?.canMarkPaid" v-model:open="marking" :invoice="data" @paid="reload()" />
   </div>
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import PageHeader from '@/components/PageHeader.vue'
 import Panel from '@/components/Panel.vue'
 import Facts from '@/components/Facts.vue'
 import Btn from '@/components/Btn.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
 import PaymentList from '@/components/PaymentList.vue'
+import MarkPaidSheet from '@/components/MarkPaidSheet.vue'
 import ErrorState from '@/components/ErrorState.vue'
 import Skeleton from '@/components/Skeleton.vue'
 import { downloadUrl } from '@/api'
@@ -67,6 +70,7 @@ const props = defineProps({ id: String })
 const { data, error, reload } = useLoad('get_invoice', () => ({ name: props.id }))
 const isOwner = space() === 'owner'
 const left = computed(() => data.value?.outstanding > 0)
+const marking = ref(false)
 const back = computed(() =>
   isOwner ? (data.value?.leaseId ? `/proprietaire/baux/${encodeURIComponent(data.value.leaseId)}` : '/proprietaire/biens') : '/locataire/factures',
 )

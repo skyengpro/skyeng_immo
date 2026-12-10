@@ -514,10 +514,21 @@ def invoice_summaries(filters: dict, lease_property: dict[str, str], props: dict
 	return result
 
 
+def payment_kinds() -> dict[str, str]:
+	"""Mode of payment -> how the app labels it: paid to the landlord, or online."""
+	settings = frappe.get_cached_doc("Sky Immo Settings")
+	kinds = {settings.landlord_paid_mode: "landlord", settings.online_payment_mode: "online"}
+	return {mode: kind for mode, kind in kinds.items() if mode}
+
+
 def payments_for(invoice_names, since=None, until=None) -> list[dict]:
-	"""Submitted Payment Entries allocated to these invoices, newest first; dated ``since``..``until``."""
+	"""Submitted Payment Entries allocated to these invoices, newest first; dated ``since``..``until``.
+
+	``paidBy`` is "landlord" or "online" for the two rent modes of Sky Immo Settings, else None.
+	"""
 	if not invoice_names:
 		return []
+	kinds = payment_kinds()
 	pe = DocType("Payment Entry")
 	ref = DocType("Payment Entry Reference")
 	rows = (
@@ -549,6 +560,7 @@ def payments_for(invoice_names, since=None, until=None) -> list[dict]:
 			"date": iso(row.posting_date),
 			"amount": flt(row.allocated_amount),
 			"mode": row.mode_of_payment,
+			"paidBy": kinds.get(row.mode_of_payment),
 			"reference": row.reference_no,
 			"payerName": row.party_name,
 		}
