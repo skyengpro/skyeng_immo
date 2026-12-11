@@ -1,7 +1,6 @@
 // French translations. English is the text in the code; a missing key falls back to English.
 export default {
   Account: 'Compte',
-  'Add Sky-immo to your home screen: Share, then Add to Home Screen.': "Ajoutez Sky-immo à votre écran d'accueil : Partager, puis Sur l'écran d'accueil.",
   'Add a photo': 'Ajouter une photo',
   'Air conditioning': 'Climatisation',
   All: 'Tous',
@@ -87,7 +86,6 @@ export default {
   'Install the app': "Installer l'application",
   'If your browser offers it, open its menu, then Install app or Add to Home Screen.':
     "Si votre navigateur le propose, ouvrez son menu, puis Installer l'application ou Ajouter à l'écran d'accueil.",
-  'In Safari, open the File menu, then Add to Dock.': 'Dans Safari, ouvrez le menu Fichier, puis Ajouter au Dock.',
   'Install Sky-immo on this phone, it opens like an app.': "Installez Sky-immo sur ce téléphone : il s'ouvre comme une application.",
   Invoice: 'Facture',
   'Invoice marked as paid': 'Facture marquée comme payée',
@@ -399,4 +397,19 @@ export default {
   'Playground': 'Aire de jeux',
   'Hot tub': 'Jacuzzi',
   'Bbq area': 'Espace barbecue',
+  'Safari installs it from its Share menu, in three steps.': "Safari l'installe depuis son menu Partager, en trois étapes.",
+  'Tap the Share button.': 'Touchez le bouton Partager.',
+  'At the bottom of the screen on iPhone, at the top on iPad. If you do not see it, tap the ••• button first.':
+    "En bas de l'écran sur iPhone, en haut sur iPad. Si vous ne le voyez pas, touchez d'abord le bouton •••.",
+  'Choose Add to Home Screen.': "Choisissez Sur l'écran d'accueil.",
+  'Scroll down the list if you do not see it.': 'Faites défiler la liste si vous ne le voyez pas.',
+  'Tap Add.': 'Touchez Ajouter.',
+  'Sky-immo then opens from its icon on your home screen, like an app.': "Sky-immo s'ouvre ensuite depuis son icône sur l'écran d'accueil, comme une application.",
+  'Click the Share button.': 'Cliquez sur le bouton Partager.',
+  'In the Safari toolbar, at the top right. Add to Dock is also in the File menu.':
+    "Dans la barre d'outils de Safari, en haut à droite. Ajouter au Dock est aussi dans le menu Fichier.",
+  'Choose Add to Dock.': 'Choisissez Ajouter au Dock.',
+  'Click Add.': 'Cliquez sur Ajouter.',
+  'Sky-immo then opens from the Dock and Launchpad, like an app.': "Sky-immo s'ouvre ensuite depuis le Dock et le Launchpad, comme une application.",
+  'Got it': 'Compris',
 }

@@ -95,7 +95,9 @@ rules are the same in both modes.
   `invitation.py` backs the "Invite to Sky-immo" button
   (`public/js/customer.js`). `navigation.py` holds the apps tile, the landing page and the default app.
   `sky_immo/validation.py` holds the desk data rules (owner, single customer, company currency on a
-  lease); `public/js/lease.js` the Lease form defaults (rent and deposit from the property).
+  lease); `public/js/lease.js` the Lease form defaults (rent and deposit from the property) and the
+  "Generate this lease's pending invoices" action, served by `sky_immo/lease_invoicing.py` (one lease,
+  on top of PropMS's own billing).
 - `Sky Immo Settings` (Single, module `Immobilier`): operating mode of the site (System Manager and
   Property Manager), and the rent payment settings at permlevel 1 (System Manager only): landlord
   confirmation switch, the two modes of payment, one direct-collection account per company

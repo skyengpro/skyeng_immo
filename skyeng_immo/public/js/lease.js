@@ -6,10 +6,22 @@
 //   (the server refuses any other currency: skyeng_immo.sky_immo.validation).
 //
 // A value is filled only while it is empty, or still the one filled for the previous property.
+//
+// "Actions > Generate this lease's pending invoices" bills the due schedule rows of this lease
+// only; PropMS's "Generate Pending Invoice" bills every lease of the site.
 
 frappe.ui.form.on("Lease", {
 	onload(frm) {
 		frm.sky_immo_filled = { deposit: null, rows: {} };
+	},
+
+	refresh(frm) {
+		if (frm.is_new() || !frm.has_perm("write")) return;
+		frm.add_custom_button(
+			__("Generate this lease's pending invoices"),
+			() => generate_pending_invoices(frm),
+			__("Actions"),
+		);
 	},
 
 	async company(frm) {
@@ -47,6 +59,41 @@ frappe.ui.form.on("Lease Item", {
 		await fill_rent(frm, locals[cdt][cdn]);
 	},
 });
+
+async function generate_pending_invoices(frm) {
+	if (frm.is_dirty()) {
+		frappe.msgprint(__("Save the lease first."));
+		return;
+	}
+	const { message } = await frappe.call({
+		method: "skyeng_immo.sky_immo.lease_invoicing.generate_pending_invoices",
+		args: { lease: frm.doc.name },
+		freeze: true,
+		freeze_message: __("Generating invoices..."),
+	});
+	const { generated = [], failed = [] } = message || {};
+	const lines = [];
+	if (!generated.length && !failed.length) {
+		lines.push(__("This lease has no pending invoice."));
+	}
+	for (const doc of generated) {
+		lines.push(__("Created: {0}", [frappe.utils.get_form_link(doc.doctype, doc.name, true)]));
+	}
+	for (const row of failed) {
+		lines.push(
+			__("Not invoiced, billing date {0}: {1}", [
+				frappe.datetime.str_to_user(row.date),
+				frappe.utils.escape_html(row.error),
+			]),
+		);
+	}
+	frappe.msgprint({
+		title: __("Pending invoices"),
+		message: lines.join("<br>"),
+		indicator: failed.length ? "orange" : "green",
+	});
+	frm.reload_doc();
+}
 
 async function company_currency(frm) {
 	if (!frm.doc.company) return null;

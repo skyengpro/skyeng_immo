@@ -1314,3 +1314,27 @@ msgstr "Article de loyer (Sky Immo)"
 
 msgid "Ticked on a lease item that bills the rent: on a lease, its amount defaults to the property's Rent."
 msgstr "À cocher sur un article de bail qui facture le loyer : sur un bail, son montant reprend par défaut le loyer de la propriété."
+
+msgid "Generate this lease's pending invoices"
+msgstr "Générer les factures en attente de ce bail"
+
+msgid "Save the lease first."
+msgstr "Enregistrez d'abord le bail."
+
+msgid "Generating invoices..."
+msgstr "Génération des factures..."
+
+msgid "This lease has no pending invoice."
+msgstr "Ce bail n'a aucune facture en attente."
+
+msgid "Created: {0}"
+msgstr "Créé : {0}"
+
+msgid "Not invoiced, billing date {0}: {1}"
+msgstr "Non facturé, date de facturation {0} : {1}"
+
+msgid "Pending invoices"
+msgstr "Factures en attente"
+
+msgid "Unexpected error, see the Error Log."
+msgstr "Erreur inattendue, voir l'Error Log."

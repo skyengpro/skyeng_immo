@@ -1,6 +1,6 @@
 // "Install the app" on the home screen. The browser offers it once, early (beforeinstallprompt), so the
-// offer is caught here at start and kept for the banner. iPhone never sends it: the banner explains
-// Share > Add to Home Screen instead.
+// offer is caught here at start and kept for the banner. Safari never sends it (iPhone, iPad, Mac): there
+// "Install" opens a step-by-step guide to Safari's own Share menu instead (InstallGuide.vue).
 import { computed, reactive } from 'vue'
 
 const standalone = () => window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true
@@ -21,6 +21,7 @@ export const install = reactive({
   })(),
   ios,
   macSafari,
+  guideOpen: false,
 })
 
 window.addEventListener('beforeinstallprompt', (e) => {
@@ -29,10 +30,19 @@ window.addEventListener('beforeinstallprompt', (e) => {
 })
 window.addEventListener('appinstalled', () => Object.assign(install, { installed: true, offer: null }))
 
+// Safari: no offer will ever come, but its Share menu installs the app.
+export const hasGuide = computed(() => !install.offer && (install.ios || install.macSafari))
+
 export const showInstall = computed(() => !install.installed && (install.offer || install.ios) && !install.dismissed)
 
 // The settings page always offers it until the app is installed, even after the banner was closed.
 export const canInstall = computed(() => !install.installed)
+
+// The "Install" button: the browser's own prompt when it sent one, else the Safari guide.
+export function startInstall() {
+  if (install.offer) return installApp()
+  if (hasGuide.value) install.guideOpen = true
+}
 
 export async function installApp() {
   const offer = install.offer
