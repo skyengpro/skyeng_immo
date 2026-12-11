@@ -182,6 +182,7 @@ export default {
   Password: 'Mot de passe',
   'Passwords do not match.': 'Les mots de passe ne correspondent pas.',
   'Past leases': 'Anciens baux',
+  Pay: 'Payer',
   'Pay your property manager (cash, bank transfer or Mobile Money). The payment shows here as soon as it is recorded.': "Payez votre gestionnaire (espèces, virement ou Mobile Money). Le paiement s'affiche ici dès qu'il est enregistré.",
   Payment: 'Paiement',
   'Payment date': 'Date du paiement',

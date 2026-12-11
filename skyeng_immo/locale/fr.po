@@ -1299,3 +1299,18 @@ msgstr "L'e-mail n'a pas pu être envoyé. Contactez votre gestionnaire."
 
 msgid "The tenant of this lease has no email address. Ask your property manager to add one."
 msgstr "Le locataire de ce bail n'a pas d'adresse e-mail. Demandez à votre gestionnaire d'en ajouter une."
+
+msgid "Row {0}: {1} is in {2}, but leases of company {3} are billed in {4}."
+msgstr "Ligne {0} : {1} est en {2}, mais les baux de la société {3} sont facturés en {4}."
+
+msgid "The security deposit is in {0}, but leases of company {1} are billed in {2}."
+msgstr "Le dépôt de garantie est en {0}, mais les baux de la société {1} sont facturés en {2}."
+
+msgid "Wrong currency"
+msgstr "Devise incorrecte"
+
+msgid "Rent item (Sky Immo)"
+msgstr "Article de loyer (Sky Immo)"
+
+msgid "Ticked on a lease item that bills the rent: on a lease, its amount defaults to the property's Rent."
+msgstr "À cocher sur un article de bail qui facture le loyer : sur un bail, son montant reprend par défaut le loyer de la propriété."

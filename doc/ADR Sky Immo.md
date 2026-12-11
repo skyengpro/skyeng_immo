@@ -25,7 +25,7 @@ The app must also let a tenant, bound by a lease to a registered property, consu
 
 Sky-immo is a separate app, installed on the same site as PropMS and ERPNext. It uses their data without changing their code.
 
-1. Management stays in the administration interface: properties, leases, tenants, invoices and payments. The app is used for consulting, and for handling maintenance work on a property: the tenant creates a maintenance request and the landlord approves or rejects it.
+1. Management stays in the administration interface: properties, leases, tenants and invoices. The app is used for consulting, for handling maintenance work on a property (the tenant creates a maintenance request and the landlord approves or rejects it), and for settling a rent invoice (rent payment ADR): the tenant pays online through the landlord's own gateway, or the landlord confirms rent received outside the app. Staff still record the other payments in the administration interface.
 2. One app and one sign-in serve every role. The property manager sees every property on the site, the landlord the properties they own, and the tenant the units on their leases.
 3. The same app serves both operating modes described below.
 

@@ -80,6 +80,38 @@ def landlord_gateway(owner: str | None) -> str | None:
 	return next((row.payment_gateway_account for row in rows if row.landlord == owner), None)
 
 
+def usable_gateway(owner: str | None) -> str | None:
+	"""The landlord's gateway account, only when a payment link can be made with it right now.
+
+	Needs the online mode of payment, an existing account, and an enabled local_payments gateway.
+	"""
+	account = landlord_gateway(owner)
+	if not account or not frappe.get_cached_doc("Sky Immo Settings").online_payment_mode:
+		return None
+	gateway = frappe.db.get_value("Payment Gateway Account", account, "payment_gateway")
+	if not gateway:
+		return None
+	from local_payments.gateway import SETTINGS_DOCTYPES
+
+	settings_doctype, settings_name = frappe.db.get_value(
+		"Payment Gateway", gateway, ["gateway_settings", "gateway_controller"]
+	) or (None, None)
+	if settings_doctype not in SETTINGS_DOCTYPES or not settings_name:
+		return None
+	return account if frappe.db.get_value(settings_doctype, settings_name, "enabled") else None
+
+
+def takes_currency(gateway_account: str, currency: str | None) -> bool:
+	"""The gateway account collects in `currency`.
+
+	ERPNext refuses a Payment Request in another currency (PaymentRequest.validate_currency).
+	"""
+	return (
+		bool(currency)
+		and frappe.db.get_value("Payment Gateway Account", gateway_account, "currency") == currency
+	)
+
+
 def gateway_unavailable():
 	frappe.throw(
 		_("Online payment is not available for this invoice right now. Contact your property manager."),
@@ -96,6 +128,8 @@ def payment_request_for(invoice: str, gateway_account: str, email_to: str | None
 	mode = frappe.get_cached_doc("Sky Immo Settings").online_payment_mode
 	# ERPNext would create a request with no gateway and no link for a missing account (get_gateway_details).
 	if not mode or not frappe.db.exists("Payment Gateway Account", gateway_account):
+		gateway_unavailable()
+	if not takes_currency(gateway_account, frappe.db.get_value("Sales Invoice", invoice, "currency")):
 		gateway_unavailable()
 
 	requests = open_requests(invoice)

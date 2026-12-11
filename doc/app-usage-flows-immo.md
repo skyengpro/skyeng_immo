@@ -2,7 +2,7 @@
 
 This document describes how each role uses the app in the two operating modes defined in EP-01. The screens to build are shown separately, in `screens-immo-mode-a.mermaid` and `screens-immo-mode-b.mermaid`.
 
-The property manager records each payment received outside the app (cash, bank transfer, MoMo) in the desk. Online payment goes through `local_payments`, for landlords who have a gateway (rent payment ADR): for now a landlord's payment request emails the link; the tenant's own "Pay" button is still to come.
+The property manager records each payment received outside the app (cash, bank transfer, MoMo) in the desk. Online payment goes through `local_payments`, for landlords who have a gateway (rent payment ADR): the tenant pays from the app with "Pay", or from the link a landlord's payment request emails.
 
 ## Roles and access
 
@@ -93,7 +93,7 @@ Staff invite a person from the desk: they open the Customer and click **Invite t
 
 ## 2. Invoicing and payment (both modes)
 
-PropMS generates invoices from each lease's schedule. The property manager records payments received. When Sky Immo Settings allow it, the landlord can also mark a due invoice as paid from the app.
+PropMS generates invoices from each lease's schedule. The property manager records payments received. When the landlord has a gateway, the tenant pays a due invoice online from the app. When Sky Immo Settings allow it, the landlord can also mark a due invoice as paid from the app.
 
 ```mermaid
 sequenceDiagram
@@ -114,7 +114,19 @@ sequenceDiagram
             D-->>L: Reminder email with the invoice number, amount and due date, no link
         end
     end
-    alt The tenant pays
+    alt The tenant pays online (the landlord has a gateway)
+        L->>D: Pay on a due invoice in the app
+        D-->>L: Opens the local_payments payment page, for the whole amount left to pay
+        L->>D: Approves the MTN MoMo or Orange Money request on their phone
+        alt The aggregator confirms the payment
+            D->>D: local_payments settles the payment request, ERPNext books the payment
+            D-->>L: Receipt by email
+            D-->>B: Payment notice by email
+            Note over L,B: In the app, the invoice shows as paid online.
+        else Refused or expired
+            Note over L,D: The invoice stays due. The tenant tries again from the same page or from "Pay".
+        end
+    else The tenant pays the property manager
         L->>G: Pays outside the app (cash, transfer, MoMo)
         G->>D: Records the payment against the invoice
         D-->>L: Receipt by email
@@ -132,7 +144,9 @@ sequenceDiagram
 
 The reminder goes once per unpaid invoice, from an hourly check, as soon as its due date is at most five days away. This includes an invoice due the day it is issued, the default when the customer has no payment terms. The day it was sent is shown on the invoice in the desk (Rent reminder sent on). It goes to the tenant of the lease (its `lease_customer`), never to a third party who pays the invoice: to their app accounts, or to the Customer's own email when they have none.
 
-In the app, each paid invoice offers its receipt (the Payment Entry) for download, as long as the payment settles only invoices the person may see.
+In the app, each paid invoice offers its receipt (the Payment Entry) for download, as long as the payment settles only invoices the person may see. The receipt email goes to the tenant of the lease (its `lease_customer`), who is taken to be the payer: a third party paying the rent is not handled yet. When one payment settles invoices of several tenants, each gets a receipt about their own invoices, without the PDF.
+
+"Pay" shows to the tenant on a due invoice of one of their own leases, when local_payments is installed and the invoice's landlord has a usable gateway: listed in the gateways of Sky Immo Settings, with an existing Payment Gateway Account, an enabled local_payments gateway, and the mode "Payment through a gateway" set. It opens the payment page directly, and no email is sent. The Payment Request is the one "Request payment" uses: an open request with the same gateway account and amount is reused, any other is cancelled and replaced. The tenant gets a message, and no new attempt starts, while an online payment on the invoice is in progress, unresolved or not yet booked, or while staff handle a payment request of the invoice in the desk. Once the aggregator confirms, local_payments settles the request and ERPNext books one Payment Entry with the mode "Payment through a gateway" on the company's direct-collection account; the receipt and the landlord's notice follow, and both screens show the invoice as paid online. A refused or expired payment leaves the invoice due. After paying, the payment page does not lead back to Sky Immo: the tenant reopens the app.
 
 In mode B, a landlord exists only for properties managed for a third party. For the customer's own properties, the payment notice goes to the property manager.
 
@@ -242,7 +256,7 @@ In mode A, Sky staff work in the desk and do not need the app.
 
 ## 6. Tenant (both modes)
 
-The tenant consults their units, leases and invoices, and reports problems in their home.
+The tenant consults their units, leases and invoices, pays a due invoice online when its landlord has a gateway, and reports problems in their home.
 
 ```mermaid
 sequenceDiagram
@@ -261,6 +275,10 @@ sequenceDiagram
     A-->>L: Unit details (type, rooms, area, parking, furnished, smoking, amenities, description), lease dates, rent and frequency, deposit, schedule with the status of each line
     L->>A: Opens "Invoices and receipts"
     A-->>L: Invoices to pay and paid, across all their units
+    opt A due invoice whose landlord has a gateway
+        L->>A: Opens the invoice and clicks "Pay"
+        A-->>L: The local_payments payment page, as in section 2
+    end
     L->>A: Downloads an invoice or a receipt
     A-->>L: PDF
     L->>A: Opens "Maintenance"

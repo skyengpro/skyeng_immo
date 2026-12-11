@@ -15,6 +15,7 @@
             <Facts :items="facts" />
           </div>
           <div class="mt-5 grid gap-2">
+            <Btn v-if="!isOwner && data.canPay" variant="brand" block icon="lucide-smartphone" :loading="paying" :label="t('Pay')" @click="pay" />
             <Btn v-if="isOwner && data.paymentRequest" block icon="lucide-send" :loading="requesting" :disabled="!data.paymentRequest.availableToday" :label="data.paymentRequest.availableToday ? t('Request payment') : t('Payment requested today')" @click="requestPayment" />
             <Btn v-if="isOwner && data.canMarkPaid" variant="brand" block icon="lucide-banknote" :label="t('Mark as paid')" @click="marking = true" />
             <Btn variant="primary" block icon="lucide-download" :label="t('Download the invoice')" :href="downloadUrl('invoice', data.id)" target="_blank" />
@@ -74,6 +75,7 @@ const isOwner = space() === 'owner'
 const left = computed(() => data.value?.outstanding > 0)
 const marking = ref(false)
 const requesting = ref(false)
+const paying = ref(false)
 const back = computed(() =>
   isOwner ? (data.value?.leaseId ? `/proprietaire/baux/${encodeURIComponent(data.value.leaseId)}` : '/proprietaire/biens') : '/locataire/factures',
 )
@@ -85,6 +87,18 @@ const facts = computed(() => [
   ...(data.value.property ? [{ label: t('Unit'), value: data.value.property.displayName }] : []),
   ...(data.value.paymentRequest?.lastOn ? [{ label: t('Payment last requested on'), value: date(data.value.paymentRequest.lastOn) }] : []),
 ])
+
+// local_payments' checkout page, in this tab: a window opened after the call would be blocked as a popup.
+async function pay() {
+  paying.value = true
+  try {
+    const { paymentUrl } = await post('pay_invoice', { name: props.id })
+    window.location.assign(paymentUrl)
+  } catch (e) {
+    toast.error(e.message)
+    paying.value = false
+  }
+}
 
 async function requestPayment() {
   requesting.value = true

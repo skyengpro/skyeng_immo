@@ -3,8 +3,9 @@
 * reminder to the tenant a few days before a due date (hourly job, once per invoice);
 * payment request (with an online payment link) or reminder the landlord sends from the app
   (:mod:`.request_payment`);
-* receipt to the tenant when a payment is recorded, in the desk or by the landlord in the app;
-* notice to the landlord when a payment is recorded in the desk.
+* receipt to the tenant of the lease when a payment is recorded: in the desk, by the landlord in the
+  app, or online through local_payments (:mod:`.tenant_payment`);
+* notice to the landlord when a payment is recorded in the desk or online.
 
 The invitation is Frappe's own welcome email (see :mod:`.invite`).
 
@@ -362,23 +363,28 @@ def send_payment_emails(payment_entry: str):
 	invoices = frappe.get_all(
 		"Sales Invoice",
 		filters={"name": ["in", list(allocated) or [""]], "lease": ["is", "set"]},
-		fields=["name", "customer", "customer_name", "lease", "currency"],
+		fields=["name", "lease", "currency"],
 		ignore_permissions=True,
 	)
 	if not invoices:
 		return
 	currency = invoices[0].currency or pe.paid_from_account_currency
 	for invoice in invoices:
-		invoice.property = frappe.db.get_value("Lease", invoice.lease, "property")
+		invoice.property, invoice.tenant = frappe.db.get_value(
+			"Lease", invoice.lease, ["property", "lease_customer"]
+		) or (None, None)
 
 	def context_for(group):
+		tenant = group[0].tenant
+		tenant_name = tenant and (frappe.db.get_value("Customer", tenant, "customer_name") or tenant)
+
 		def context(lang):
 			return {
 				"amount": _money(sum(allocated[invoice.name] for invoice in group), currency),
 				"date": formatdate(pe.posting_date),
 				"property": ", ".join(sorted({_property_label(i.property) for i in group if i.property})),
 				"invoices": ", ".join(invoice.name for invoice in group),
-				"tenant": invoices[0].customer_name or invoices[0].customer,
+				"tenant": tenant_name or "",
 				"app_url": get_url(APP_ROUTE),
 			}
 
@@ -398,7 +404,15 @@ def send_payment_emails(payment_entry: str):
 		]
 
 	reference = ("Payment Entry", pe.name)
-	send("Receipt", tenant_recipients(invoices[0].customer), context_for(invoices), reference, attach=receipt)
+	# The tenant of the lease is taken to be the payer: a third party paying the rent is not handled yet.
+	# One receipt per tenant, about their own invoices; the PDF only when it names no one else's.
+	by_tenant: dict = {}
+	for invoice in invoices:
+		if invoice.tenant:
+			by_tenant.setdefault(invoice.tenant, []).append(invoice)
+	for tenant, group in by_tenant.items():
+		attach = receipt if len(group) == len(allocated) else None
+		send("Receipt", tenant_recipients(tenant), context_for(group), reference, attach=attach)
 
 	# The landlord who confirmed the payment in the app needs no notice of it.
 	if pe.get("sky_immo_confirmed_by"):
