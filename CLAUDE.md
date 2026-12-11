@@ -94,6 +94,8 @@ rules are the same in both modes.
   with no Sky Immo hook. Receipts go to the lease's tenant (`notifications.send_payment_emails`).
   `invitation.py` backs the "Invite to Sky-immo" button
   (`public/js/customer.js`). `navigation.py` holds the apps tile, the landing page and the default app.
+  `sky_immo/validation.py` holds the desk data rules (owner, single customer, company currency on a
+  lease); `public/js/lease.js` the Lease form defaults (rent and deposit from the property).
 - `Sky Immo Settings` (Single, module `Immobilier`): operating mode of the site (System Manager and
   Property Manager), and the rent payment settings at permlevel 1 (System Manager only): landlord
   confirmation switch, the two modes of payment, one direct-collection account per company

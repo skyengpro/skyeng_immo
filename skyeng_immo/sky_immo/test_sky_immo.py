@@ -684,6 +684,36 @@ class TestSkyImmo(IntegrationTestCase):
 		with self.assertRaises(frappe.ValidationError):
 			lease.save(ignore_permissions=True)
 
+	def test_lease_left_on_the_propms_default_currency_is_billed_in_the_company_currency(self):
+		# `_lease` sets no currency: PropMS defaults the lines and the deposit to USD.
+		lease = frappe.get_doc("Lease", self.lease_1)
+		currency = frappe.get_cached_value("Company", COMPANY, "default_currency")
+		self.assertNotEqual(currency, "USD")
+		self.assertEqual({row.currency_code for row in lease.lease_item}, {currency})
+		self.assertEqual(lease.security_deposit_currency, currency)
+
+	def test_saved_lease_line_in_another_currency_is_refused(self):
+		lease = frappe.get_doc("Lease", self.lease_1)
+		lease.lease_item[0].currency_code = "USD"
+		with self.assertRaises(frappe.ValidationError):
+			lease.save(ignore_permissions=True)
+
+	def test_new_lease_line_in_a_chosen_currency_is_refused(self):
+		lease = frappe.get_doc("Lease", self.lease_1)
+		row = lease.lease_item[0]
+		lease.append(
+			"lease_item",
+			{"lease_item": row.lease_item, "amount": 5000, "frequency": "Monthly", "currency_code": "EUR"},
+		)
+		with self.assertRaises(frappe.ValidationError):
+			lease.save(ignore_permissions=True)
+
+	def test_saved_deposit_in_another_currency_is_refused(self):
+		lease = frappe.get_doc("Lease", self.lease_1)
+		lease.security_deposit_currency = "USD"
+		with self.assertRaises(frappe.ValidationError):
+			lease.save(ignore_permissions=True)
+
 	# ---------------------------------------------------------------- emails
 
 	def test_payment_emails_reach_tenant_and_landlord(self):

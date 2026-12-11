@@ -173,6 +173,15 @@ class TestTenantPay(TenantPayCase):
 			save_settings(online_payment_mode=None)
 		self.assertFalse(self.can_pay("tenant1", own))
 
+	def test_no_button_and_no_request_for_an_invoice_in_another_currency_than_the_gateway(self):
+		# ERPNext would refuse the request (PaymentRequest.validate_currency): no button, a clear refusal.
+		invoice = self.invoice_of("landlord1")
+		frappe.db.set_value("Sales Invoice", invoice, "currency", "USD")
+		self.assertFalse(self.can_pay("tenant1", invoice))
+		with self.assertRaisesRegex(frappe.ValidationError, "Online payment is not available"):
+			self.pay("tenant1", invoice)
+		self.assertEqual(requests_of(invoice), [])
+
 	def test_paid_or_cancelled_invoice_has_no_button(self):
 		paid, cancelled = self.invoice_of("landlord1"), self.invoice_of("landlord1")
 		self.mark("landlord1", paid)

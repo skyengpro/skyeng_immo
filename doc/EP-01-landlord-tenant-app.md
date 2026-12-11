@@ -96,7 +96,15 @@ Configuration only, no code:
 Data entry rules, checked by `skyeng_immo` on save:
 
 - a lease has a single Customer, used as tenant, meter payer and on every lease line;
+- a lease is billed in its company's currency, on every lease line and for its deposit. PropMS
+  defaults both to USD: a currency left at that default on a new line or lease, or left empty, becomes
+  the company's; any other currency is refused. A foreign-currency invoice would show a wrong amount
+  due, and no gateway would take it;
 - `unit_owner` is always set on a property, even when the owner is the company itself.
+
+Lease form defaults, which staff may change: a rent line (its Item has "Rent item (Sky Immo)" ticked)
+takes the property's monthly Rent, and the deposit takes the property's Security Deposit. A value is
+filled only while it is empty, or still the one filled from the previously chosen property.
 
 **Scope**
 

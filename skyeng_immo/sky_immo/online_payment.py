@@ -101,6 +101,17 @@ def usable_gateway(owner: str | None) -> str | None:
 	return account if frappe.db.get_value(settings_doctype, settings_name, "enabled") else None
 
 
+def takes_currency(gateway_account: str, currency: str | None) -> bool:
+	"""The gateway account collects in `currency`.
+
+	ERPNext refuses a Payment Request in another currency (PaymentRequest.validate_currency).
+	"""
+	return (
+		bool(currency)
+		and frappe.db.get_value("Payment Gateway Account", gateway_account, "currency") == currency
+	)
+
+
 def gateway_unavailable():
 	frappe.throw(
 		_("Online payment is not available for this invoice right now. Contact your property manager."),
@@ -117,6 +128,8 @@ def payment_request_for(invoice: str, gateway_account: str, email_to: str | None
 	mode = frappe.get_cached_doc("Sky Immo Settings").online_payment_mode
 	# ERPNext would create a request with no gateway and no link for a missing account (get_gateway_details).
 	if not mode or not frappe.db.exists("Payment Gateway Account", gateway_account):
+		gateway_unavailable()
+	if not takes_currency(gateway_account, frappe.db.get_value("Sales Invoice", invoice, "currency")):
 		gateway_unavailable()
 
 	requests = open_requests(invoice)

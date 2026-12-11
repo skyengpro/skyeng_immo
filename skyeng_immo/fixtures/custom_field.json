@@ -111,5 +111,17 @@
   "options": "User",
   "depends_on": "eval:doc.sky_immo_confirmed_by",
   "insert_after": "mode_of_payment"
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Item",
+  "module": "Immobilier",
+  "name": "Item-sky_immo_is_rent",
+  "fieldname": "sky_immo_is_rent",
+  "label": "Rent item (Sky Immo)",
+  "fieldtype": "Check",
+  "default": "0",
+  "insert_after": "item_group",
+  "description": "Ticked on a lease item that bills the rent: on a lease, its amount defaults to the property's Rent."
  }
 ]

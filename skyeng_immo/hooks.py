@@ -61,10 +61,12 @@ doc_events = {
 	"Payment Entry": {"on_submit": "skyeng_immo.sky_immo.notifications.on_payment_entry_submit"},
 }
 
-# "Invite to Sky-immo" on the Customer form; Approve / Reject on the Issue form.
+# "Invite to Sky-immo" on the Customer form; Approve / Reject on the Issue form; the Lease form's
+# defaults (rent and deposit from the property, the company's currency).
 doctype_js = {
 	"Customer": "public/js/customer.js",
 	"Issue": "public/js/issue_sky_immo.js",
+	"Lease": "public/js/lease.js",
 }
 
 # Hourly, not daily: PropMS creates rent invoices at noon, often due that same day, after a
@@ -145,6 +147,7 @@ fixtures = [
 					"Sales Invoice-sky_immo_reminder_sent_on",
 					"Sales Invoice-sky_immo_payment_requested_on",
 					"Payment Entry-sky_immo_confirmed_by",
+					"Item-sky_immo_is_rent",
 				],
 			]
 		],
