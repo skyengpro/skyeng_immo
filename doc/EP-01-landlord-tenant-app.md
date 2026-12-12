@@ -106,6 +106,12 @@ Lease form defaults, which staff may change: a rent line (its Item has "Rent ite
 takes the property's monthly Rent, and the deposit takes the property's Security Deposit. A value is
 filled only while it is empty, or still the one filled from the previously chosen property.
 
+Lease form action "Actions > Generate this lease's pending invoices" bills the due schedule rows of
+the opened lease only (PropMS's "Generate Pending Invoice" bills every lease of the site). It needs
+write access to the lease and create access to Sales Invoice (or Sales Order), and reuses PropMS's
+billing (`propms.lease_invoice._create_schedule_group`). A billing date that fails is reported with
+its reason and the other dates are still billed.
+
 **Scope**
 
 - Both operating modes described above.

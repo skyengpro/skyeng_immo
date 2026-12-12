@@ -96,3 +96,17 @@ class TestUninstall(IntegrationTestCase):
 
 		deleted = {call.args[1] for call in delete_doc.call_args_list if call.args[0] == "Custom Field"}
 		self.assertEqual(deleted, expected)
+
+
+class TestPropmsStatuses(IntegrationTestCase):
+	def test_setup_recreates_missing_propms_statuses_and_keeps_edited_ones(self):
+		# A fresh install skips PropMS's seeding patches: no status record exists then.
+		frappe.db.delete("Lease Status", {"name": "Not Materialized"})
+		frappe.db.delete("Property Status", {"name": "In Renovation"})
+		frappe.db.set_value("Lease Status", "Active", "blocks_overlapping_leases", 0)
+
+		install.setup()
+
+		self.assertTrue(frappe.db.exists("Lease Status", "Not Materialized"))
+		self.assertTrue(frappe.db.exists("Property Status", "In Renovation"))
+		self.assertEqual(frappe.db.get_value("Lease Status", "Active", "blocks_overlapping_leases"), 0)

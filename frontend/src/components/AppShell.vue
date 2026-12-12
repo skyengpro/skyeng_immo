@@ -73,6 +73,7 @@
 
       <ConnectionBanner />
       <InstallBanner />
+      <InstallGuide />
 
       <main class="mx-auto w-full min-w-0 max-w-[1200px] flex-1 px-4 pb-32 pt-3 md:px-8 md:pb-14 md:pt-5 lg:px-10">
         <slot />
@@ -105,6 +106,7 @@ import Btn from './Btn.vue'
 import Initials from './Initials.vue'
 import ConnectionBanner from './ConnectionBanner.vue'
 import InstallBanner from './InstallBanner.vue'
+import InstallGuide from './InstallGuide.vue'
 import { post } from '@/api'
 import { lang, setLanguage, t } from '@/i18n'
 import { isDark, setTheme } from '@/theme'

@@ -60,9 +60,26 @@ def after_migrate():
 
 
 def setup():
+	seed_propms_statuses()
 	create_roles()
 	install_asset_fields()
 	setup_sky_immo()
+
+
+def seed_propms_statuses():
+	"""Create PropMS's Lease Status and Property Status records when they are missing.
+
+	PropMS v16 makes Lease.lease_status and Property.status links, and creates their records only in
+	two patches. A fresh install marks every patch as done without running it
+	(frappe.installer.install_app), so a new site could save no property and no lease. Both patches
+	only insert missing records, so running them again is safe and never changes an edited one.
+	"""
+	from propms.patches.v16_0 import seed_lease_status_master, seed_property_status_master
+
+	if frappe.db.exists("DocType", "Lease Status"):
+		seed_lease_status_master.execute()
+	if frappe.db.exists("DocType", "Property Status"):
+		seed_property_status_master.execute()
 
 
 def create_roles():

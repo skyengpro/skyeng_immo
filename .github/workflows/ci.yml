@@ -116,7 +116,7 @@ jobs:
         env:
           PAYMENTS_SHA: cca07d9f9392e2ea0e521c5975151db9e4b6c321
           ERPNEXT_SHA: 886ab6ae187244e7f1b852393384ab6019d56264
-          PROPMS_SHA: 554593643564f6e71cbfe1b22787ecb198f9183c
+          PROPMS_SHA: 5091ece4f9320e3dc03ee0867dd89f3b14e33a6e
         run: |
           pin() {
             git -C "apps/$1" fetch --depth 1 "$2" "$3"
