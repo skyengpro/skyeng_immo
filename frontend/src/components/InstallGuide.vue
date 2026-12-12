@@ -1,7 +1,11 @@
 <template>
-  <!-- Safari has no install prompt for sites: these steps lead to its own Share menu -->
-  <Sheet :open="install.guideOpen" :title="t('Install the app')" :message="t('Safari installs it from its Share menu, in three steps.')" @update:open="install.guideOpen = $event">
-    <ol class="space-y-3">
+  <!-- When the browser sent no install offer: these steps lead to its own menu (Share menu on Safari) -->
+  <Sheet :open="install.guideOpen" :title="t('Install the app')" :message="t(message)" @update:open="install.guideOpen = $event">
+    <p v-if="!install.secure" class="flex items-start gap-2 rounded-app border border-line bg-paper px-3.5 py-3 text-[13px] text-ink-soft">
+      <span class="lucide-shield-alert mt-0.5 size-4 shrink-0 text-sky-mid" />
+      {{ t('Ask your property manager for the address that starts with https, then open Sky-immo from it.') }}
+    </p>
+    <ol v-else class="space-y-3">
       <li v-for="(step, i) in steps" :key="i" class="flex items-start gap-3 rounded-app border border-line bg-paper px-3.5 py-3">
         <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-card text-sky-mid shadow-card">
           <span :class="step.icon" class="size-[18px]" />
@@ -22,7 +26,7 @@
 import { computed } from 'vue'
 import Sheet from './Sheet.vue'
 import Btn from './Btn.vue'
-import { install } from '@/install'
+import { install, guideKind } from '@/install'
 import { t } from '@/i18n'
 
 const PHONE = [
@@ -39,5 +43,35 @@ const MAC = [
   { icon: 'lucide-app-window', title: 'Choose Add to Dock.' },
   { icon: 'lucide-check', title: 'Click Add.', hint: 'Sky-immo then opens from the Dock and Launchpad, like an app.' },
 ]
-const steps = computed(() => (install.ios ? PHONE : MAC))
+// Android does not install from the Share menu: Chrome (and Samsung Internet) install from their own menu.
+const ANDROID = [
+  {
+    icon: 'lucide-ellipsis-vertical',
+    title: 'Open the browser menu.',
+    hint: 'In Chrome, the ⋮ button at the top right. In Samsung Internet, the ≡ button at the bottom.',
+  },
+  {
+    icon: 'lucide-square-plus',
+    title: 'Choose Install app, or Add to Home screen.',
+    hint: 'If Open app appears instead, Sky-immo is already installed: look for its icon on the home screen.',
+  },
+  { icon: 'lucide-check', title: 'Tap Install.', hint: 'Sky-immo then opens from its icon on your home screen, like an app.' },
+]
+const BROWSER = [
+  {
+    icon: 'lucide-ellipsis-vertical',
+    title: 'Open the browser menu.',
+    hint: 'In Chrome and Edge, the ⋮ or ⋯ button at the top right. An install icon may also show at the right of the address bar.',
+  },
+  { icon: 'lucide-app-window', title: 'Choose Install Sky-immo.', hint: 'In Chrome it can be under Cast, save and share.' },
+  { icon: 'lucide-check', title: 'Click Install.', hint: 'Sky-immo then opens in its own window, like an app.' },
+]
+const STEPS = { ios: PHONE, mac: MAC, android: ANDROID, browser: BROWSER }
+const steps = computed(() => STEPS[guideKind])
+const message = computed(() => {
+  if (!install.secure) return 'This address is not secure, so the browser cannot install the app.'
+  return guideKind === 'ios' || guideKind === 'mac'
+    ? 'Safari installs it from its Share menu, in three steps.'
+    : 'Your browser installs it from its menu, in three steps.'
+})
 </script>
