@@ -35,7 +35,7 @@ export default defineConfig({
         start_url: '/sky-immo/',
         scope: '/sky-immo/',
         display: 'standalone',
-        orientation: 'portrait',
+        orientation: 'any',
         background_color: '#f5f4ef',
         theme_color: '#123b63',
         icons: [

@@ -84,9 +84,7 @@ export default {
   Install: 'Installer',
   'Install Sky-immo on your phone, tablet or computer.': 'Installez Sky-immo sur votre téléphone, votre tablette ou votre ordinateur.',
   'Install the app': "Installer l'application",
-  'If your browser offers it, open its menu, then Install app or Add to Home Screen.':
-    "Si votre navigateur le propose, ouvrez son menu, puis Installer l'application ou Ajouter à l'écran d'accueil.",
-  'Install Sky-immo on this phone, it opens like an app.': "Installez Sky-immo sur ce téléphone : il s'ouvre comme une application.",
+  'Install Sky-immo on this device, it opens like an app.': "Installez Sky-immo sur cet appareil : il s'ouvre comme une application.",
   Invoice: 'Facture',
   'Invoice marked as paid': 'Facture marquée comme payée',
   'Invoice not issued yet': 'Facture pas encore émise',
@@ -411,5 +409,23 @@ export default {
   'Choose Add to Dock.': 'Choisissez Ajouter au Dock.',
   'Click Add.': 'Cliquez sur Ajouter.',
   'Sky-immo then opens from the Dock and Launchpad, like an app.': "Sky-immo s'ouvre ensuite depuis le Dock et le Launchpad, comme une application.",
+  'Your browser installs it from its menu, in three steps.': "Votre navigateur l'installe depuis son menu, en trois étapes.",
+  'This address is not secure, so the browser cannot install the app.':
+    "Cette adresse n'est pas sécurisée : le navigateur ne peut pas installer l'application.",
+  'Ask your property manager for the address that starts with https, then open Sky-immo from it.':
+    "Demandez à votre gestionnaire l'adresse qui commence par https, puis ouvrez Sky-immo depuis celle-ci.",
+  'Open the browser menu.': 'Ouvrez le menu du navigateur.',
+  'In Chrome, the ⋮ button at the top right. In Samsung Internet, the ≡ button at the bottom.':
+    'Dans Chrome, le bouton ⋮ en haut à droite. Dans Samsung Internet, le bouton ≡ en bas.',
+  'Choose Install app, or Add to Home screen.': "Choisissez Installer l'application, ou Ajouter à l'écran d'accueil.",
+  'If Open app appears instead, Sky-immo is already installed: look for its icon on the home screen.':
+    "Si Ouvrir l'application s'affiche à la place, Sky-immo est déjà installé : cherchez son icône sur l'écran d'accueil.",
+  'Tap Install.': 'Touchez Installer.',
+  'In Chrome and Edge, the ⋮ or ⋯ button at the top right. An install icon may also show at the right of the address bar.':
+    "Dans Chrome et Edge, le bouton ⋮ ou ⋯ en haut à droite. Une icône d'installation peut aussi apparaître à droite de la barre d'adresse.",
+  'Choose Install Sky-immo.': 'Choisissez Installer Sky-immo.',
+  'In Chrome it can be under Cast, save and share.': 'Dans Chrome, cela peut se trouver sous Caster, enregistrer et partager.',
+  'Click Install.': 'Cliquez sur Installer.',
+  'Sky-immo then opens in its own window, like an app.': "Sky-immo s'ouvre ensuite dans sa propre fenêtre, comme une application.",
   'Got it': 'Compris',
 }
