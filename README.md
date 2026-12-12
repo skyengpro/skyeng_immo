@@ -37,13 +37,17 @@ commits on a local bench to reproduce a CI run.
 | --- | --- | --- | --- | --- |
 | [frappe](https://github.com/frappe/frappe) | `version-16` | 16.60.2 | `2df0425571ebbaed878eabc3edc5b7e7c3327ae0` | 2026-11-18 |
 | [erpnext](https://github.com/frappe/erpnext) | `version-16` | 16.60.0 | `886ab6ae187244e7f1b852393384ab6019d56264` | 2026-11-17 |
-| [propms](https://github.com/Aakvatech-Limited/PropMS) | `version-16` | 16.1.0 | `554593643564f6e71cbfe1b22787ecb198f9183c` | 2026-10-11 |
+| [propms](https://github.com/Aakvatech-Limited/PropMS) | `version-16` | 16.50.3 | `5091ece4f9320e3dc03ee0867dd89f3b14e33a6e` | 2026-12-01 |
 | [payments](https://github.com/frappe/payments) | `version-16` | 0.0.1 | `cca07d9f9392e2ea0e521c5975151db9e4b6c321` | 2026-05-26 |
 
 The app takes no payment and `payments` is not in `required_apps`. The test suite needs it because
 ERPNext's Payment Gateway Account links to its Payment Gateway, and Frappe's test record generator
 follows every link.
 
-PropMS commits from 2026-11-14 onwards are not supported yet. They make `Property.status` a link to
-Property Status and create those records only in a patch, which a fresh install skips, so a new site
-cannot save a property. Bump all pins together after a green run on a fresh local site.
+Since 2026-11-14, PropMS makes `Property.status` and `Lease.lease_status` links to Property Status
+and Lease Status, and creates those records only in two patches, which a fresh install skips. This
+app runs both patches again on install and migrate (`install.seed_propms_statuses`); they only add
+missing records. An existing site upgrading past that date stops in PropMS's `before_migrate` while a
+Property Setter overrides one of those two fields: delete it in the desk, then migrate again.
+
+Bump all pins together after a green run on a fresh local site.

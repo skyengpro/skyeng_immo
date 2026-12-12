@@ -71,7 +71,8 @@ rules are the same in both modes.
 - `doc/`: functional docs and screens. Behaviour change => update the matching doc in the same PR.
 - Module `Immobilier`: doctypes `Occupant`, `Visitor Log`, `Vehicle`, `Parking Space`
   (`skyeng_immo/immobilier/doctype/`).
-- `install.py`: roles (`Gardien`, `Property Manager`, `Technicien`) and Asset custom fields,
+- `install.py`: roles (`Gardien`, `Property Manager`, `Technicien`), Asset custom fields, and
+  PropMS's Lease Status / Property Status records (its seeding patches, skipped by a fresh install),
   run on `after_install` and `after_migrate`. Must stay idempotent. `before_uninstall` drops the
   Asset custom fields.
 - `fixtures/`: roles `Landlord` and `Tenant` (`desk_access = 0`, restored on every migrate), then
