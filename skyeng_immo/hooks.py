@@ -46,6 +46,8 @@ website_route_rules = [
 # www/sky_immo.html by www/sky_immo.py. It is a PWA: its service worker is re-served from
 # /sky-immo/sw.js so it controls the whole /sky-immo scope.
 page_renderer = ["skyeng_immo.sky_immo.service_worker.ServiceWorkerPage"]
+# /.well-known/assetlinks.json for the Android app (APK) of the PWA, see android_links.py
+before_request = ["skyeng_immo.android_links.serve_asset_links"]
 
 # The app used to live at /mon-immo: keep old links and bookmarks working.
 website_redirects = [
