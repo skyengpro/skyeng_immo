@@ -17,6 +17,18 @@ Served at `/sky-immo` on the same site (Vue 3 + frappe-ui, in `frontend/`). It i
 `bench build` and can be added to a phone's home screen. Roles `Landlord` and `Tenant` have no Desk
 access. Interface in English and French.
 
+### Android app (APK)
+
+An APK that opens the PWA in Chrome (Trusted Web Activity, built with Bubblewrap) shows an address bar until the
+site confirms the app is its own, in `/.well-known/assetlinks.json`. The site serves that file once its config
+names the app and the SHA-256 fingerprint of its signing key:
+
+```json
+"android_apps": [{"package_name": "com.example.immo", "sha256_cert_fingerprints": ["AA:BB:..."]}]
+```
+
+The fingerprint is public. The signing key and its passwords are not: never commit them.
+
 ## Documentation
 
 - [`doc/app-usage-flows-immo.md`](doc/app-usage-flows-immo.md): roles, onboarding, invoicing,
