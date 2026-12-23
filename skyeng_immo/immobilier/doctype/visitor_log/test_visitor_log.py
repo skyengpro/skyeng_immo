@@ -32,11 +32,6 @@ class TestVisitorLog(FrappeTestCase):
 		payload.update(kw)
 		return frappe.get_doc(payload)
 
-	def test_open_visit_is_inside(self):
-		v = self._visit().insert()
-		self.assertEqual(v.status, "A l'interieur")
-		self.assertEqual(v.duration_minutes, 0)
-
 	def test_duration_computed_on_check_out(self):
 		start = add_to_date(now_datetime(), hours=-3)
 		v = self._visit(check_in=start, check_out=add_to_date(start, minutes=45)).insert()

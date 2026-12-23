@@ -23,10 +23,10 @@ flowchart TB
 
     subgraph BAI["App: property manager and third-party landlord"]
         B1["<b>1. Home</b><br/>- Number of properties and tenants<br/>- Collected this month, total unpaid<br/>- Occupancy<br/>- Overdue invoices<br/>- Maintenance: awaiting approval, in progress<br/>(phone: one list at a time, picked<br/>with side-by-side buttons)"]
-        B2["<b>2. My properties</b><br/>- Tree by building<br/>- Per unit: status, tenant, rent<br/>- Property manager: two tabs, their own<br/>properties, and the other properties<br/>grouped by landlord"]
-        B3["<b>3. Property</b><br/>- Current lease, tenants, move-in date<br/>- Deposit, schedule<br/>- Paid and due invoices, past leases<br/>- Maintenance on this property"]
+        B2["<b>2. My properties</b><br/>- Tree by building<br/>- Per unit: status, tenant, rent<br/>- Add a tenant on a free unit,<br/>if the setting allows<br/>- Property manager: two tabs, their own<br/>properties, and the other properties<br/>grouped by landlord"]
+        B3["<b>3. Property</b><br/>- Current lease, tenants, move-in date<br/>- Deposit, schedule<br/>- Paid and due invoices, past leases<br/>- Maintenance on this property<br/>- Add a tenant on a free unit: one form,<br/>rent and deposit from the property"]
         B4["<b>4. Tenants</b><br/>- Every tenant, current or former<br/>- Unit occupied<br/>- Filters: my tenants, other tenants<br/>(property manager), former tenants"]
-        B5["<b>5. Tenant</b><br/>- Lease terms, with the landlord<br/>- Payments: dates, amounts, how paid<br/>- Invoices due, PDF download<br/>- Request payment: link or reminder,<br/>once a day per invoice<br/>- Mark as paid, if the setting allows"]
+        B5["<b>5. Tenant</b><br/>- Lease terms, with the landlord<br/>- Payments: dates, amounts, how paid<br/>- Invoices due, PDF download<br/>- Request payment: link or reminder,<br/>once a day per invoice<br/>- Mark as paid, if the setting allows<br/>- Manage the lease, if the setting allows:<br/>edit, end, or cancel before any invoice"]
         B6["<b>6. Maintenance</b><br/>- Requests by status<br/>- Detail: unit, tenant, description, photo<br/>- Approve or reject: the user linked<br/>to the owner (the third-party landlord,<br/>or a property manager who is a portal<br/>user of the customer's own Customer),<br/>with an optional message for the<br/>tenant (250 characters)"]
         B7["<b>7. Account</b><br/>- Language"]
     end
@@ -62,6 +62,9 @@ flowchart TB
     B1 -->|Overdue invoice| B5
     B1 -->|Maintenance| B6
     B3 -->|A request| B6
+    B3 ==>|Add a tenant: Customer, lease,<br/>schedule, Tenant account| D3
+    B3 -.->|Invitation to the new tenant| MAIL
+    B5 ==>|Lease edited, ended or cancelled| D3
     B1 -.-> B7
 
     %% Tenant path

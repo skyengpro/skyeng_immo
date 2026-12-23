@@ -4,7 +4,9 @@ Each one reads the signed-in user's scope first (:func:`skyeng_immo.access.get_s
 computation of what a user may see) and only ever returns records inside it. Landlords and tenants have no other access
 to PropMS or ERPNext data. The writes a landlord or tenant can make are maintenance requests and
 decisions, a landlord marking a rent invoice as paid or requesting its payment, a tenant opening the
-payment page of a rent invoice, and their own language preference.
+payment page of a rent invoice, and their own language preference. When Sky Immo Settings allow it,
+the owner of a property also registers a tenant on a free unit and edits, ends or cancels the leases
+of their properties (`landlord_leases`).
 """
 
 import base64
@@ -34,7 +36,7 @@ from PIL import Image
 from skyeng_immo import access
 from skyeng_immo.access import Scope
 
-from . import data, maintenance, rent_payment, request_payment, tenant_payment
+from . import data, landlord_leases, maintenance, rent_payment, request_payment, tenant_payment
 
 LANGUAGES = ("fr", "en")
 MAX_PHOTOS = 2
@@ -254,6 +256,9 @@ def list_properties() -> dict:
 	# staff: one section per owner, so their own properties can be told apart from third parties'
 	by_landlord = manager
 	mine = _own_customers(scope)
+	may_add_tenants = landlord_leases.is_enabled()
+	# a unit "available" today may already be let from a later date
+	let_later = landlord_leases.let_units([unit.name for unit in units], on) if may_add_tenants else set()
 
 	sections: dict = {}
 	for unit in units:  # ordered by tree position
@@ -274,9 +279,15 @@ def list_properties() -> dict:
 			{"building": {"id": building.name, "name": building.name} if building else None, "units": []},
 		)
 		lease = current.get(unit.name)
-		group["units"].append(
-			_property_summary(unit, lease, items.get(lease.name, []) if lease else [], tenants, on)
+		summary = _property_summary(unit, lease, items.get(lease.name, []) if lease else [], tenants, on)
+		# the server checks again, and refuses a period another lease already covers
+		summary["canAddTenant"] = (
+			may_add_tenants
+			and summary["status"] == "available"
+			and owner_of(unit) in mine
+			and unit.name not in let_later
 		)
+		group["units"].append(summary)
 
 	result = []
 	for key in sorted(sections, key=lambda value: (value is None, (owners.get(value) or "").lower())):
@@ -355,10 +366,16 @@ def get_property(name: str) -> dict:
 			**data.lease_summary(current, current_items, tenants, props, on),
 			"deposit": data.deposit(current),
 			"schedule": data.schedule_lines(current, current_items, by_id, on),
+			"actions": landlord_leases.lease_actions(current, scope.user),
 		}
 
+	summary = _property_summary(prop, current, items.get(current.name, []) if current else [], tenants, on)
 	return {
-		**_property_summary(prop, current, items.get(current.name, []) if current else [], tenants, on),
+		**summary,
+		"canAddTenant": not prop.is_group
+		and summary["status"] == "available"
+		and landlord_leases.can_manage(name, scope.user)
+		and not landlord_leases.let_units([name], on),
 		"buildingName": prop.parent_property,
 		"isBuilding": bool(prop.is_group),
 		"features": _features(prop),
@@ -452,6 +469,12 @@ def get_lease(name: str) -> dict:
 
 	tenant_contact = {}
 	landlord = None
+	actions = {"canEdit": False, "canCancel": False}
+	terms = None
+	if name in scope.owned_leases:
+		actions = landlord_leases.lease_actions(lease, scope.user)
+		if actions["canEdit"]:
+			terms = landlord_leases.lease_terms(lease)
 	# Contact details for the landlord or manager of the property, not for the tenant themselves.
 	if name in scope.owned_leases and lease.customer:
 		tenant_contact = (
@@ -468,6 +491,8 @@ def get_lease(name: str) -> dict:
 		"tenantEmail": tenant_contact.get("email_id"),
 		"tenantPhone": tenant_contact.get("mobile_no"),
 		"landlord": landlord,
+		"actions": actions,
+		"terms": terms,
 		"noticeDays": lease.notice_period or 0,
 		"buildingName": prop.parent_property if prop else None,
 		"features": _features(prop) if prop else None,
@@ -610,6 +635,81 @@ def pay_invoice(name: str) -> dict:
 	if not _can_see_invoice(scope, name):
 		_not_found()
 	return {"paymentUrl": tenant_payment.pay(name)}
+
+
+# --------------------------------------------------------------------------- #
+# Tenants and leases registered by the landlord (landlord_leases.py)          #
+# --------------------------------------------------------------------------- #
+
+
+@frappe.whitelist(methods=["GET"])
+def get_new_lease_form(property: str) -> dict:
+	"""The "Add a tenant" form of a free unit: the property's terms and the landlord's tenants."""
+	scope = _scope("owner")
+	if property not in scope.owned_properties:
+		_not_found()
+	return landlord_leases.new_lease_form(property)
+
+
+@frappe.whitelist(methods=["POST"])
+def register_tenant(
+	property: str,
+	start_date: str,
+	end_date: str,
+	rent: float | str,
+	notice_period: int | str | None,
+	frequency: str = "Monthly",
+	deposit: float | str = 0,
+	customer: str | None = None,
+	tenant_name: str | None = None,
+	email: str | None = None,
+	phone: str | None = None,
+) -> dict:
+	"""The landlord lets a free unit: tenant, lease, rent schedule and invitation. A failed step saves nothing."""
+	scope = _scope("owner")
+	if property not in scope.owned_properties:
+		_not_found()
+	return landlord_leases.register_tenant(
+		property,
+		start_date=start_date,
+		end_date=end_date,
+		rent=rent,
+		notice_period=notice_period,
+		frequency=frequency,
+		deposit=deposit,
+		customer=customer or None,
+		tenant_name=tenant_name,
+		email=email,
+		phone=phone,
+	)
+
+
+@frappe.whitelist(methods=["POST"])
+def update_lease(
+	name: str,
+	start_date: str,
+	end_date: str,
+	rent: float | str | None,
+	notice_period: int | str | None,
+	frequency: str,
+	deposit: float | str = 0,
+) -> dict:
+	"""The landlord changes the terms of a lease of their property, or ends it earlier."""
+	scope = _scope("owner")
+	if name not in scope.owned_leases:
+		_not_found()
+	landlord_leases.update_lease(name, start_date, end_date, rent, notice_period, frequency, deposit)
+	return get_lease(name)
+
+
+@frappe.whitelist(methods=["POST"])
+def cancel_lease(name: str) -> dict:
+	"""The landlord cancels a lease of their property that was never invoiced."""
+	scope = _scope("owner")
+	if name not in scope.owned_leases:
+		_not_found()
+	landlord_leases.cancel_lease(name)
+	return {"property": frappe.db.get_value("Lease", name, "property")}
 
 
 @frappe.whitelist(methods=["GET"])

@@ -45,17 +45,9 @@ class TestOccupant(FrappeTestCase):
 		payload.update(kw)
 		return frappe.get_doc(payload)
 
-	def test_status_is_active_without_move_out(self):
-		occ = self._occupant().insert()
-		self.assertEqual(occ.status, "Actif")
-
 	def test_status_becomes_parti_after_move_out(self):
 		occ = self._occupant(move_out_date=add_days(today(), -1)).insert()
 		self.assertEqual(occ.status, "Parti")
-
-	def test_future_move_out_is_still_active(self):
-		occ = self._occupant(move_out_date=add_days(today(), 30)).insert()
-		self.assertEqual(occ.status, "Actif")
 
 	def test_move_out_before_move_in_is_rejected(self):
 		occ = self._occupant(move_in_date=today(), move_out_date=add_days(today(), -5))

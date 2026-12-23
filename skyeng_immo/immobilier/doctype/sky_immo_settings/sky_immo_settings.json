@@ -10,7 +10,10 @@
   "landlord_paid_mode",
   "online_payment_mode",
   "direct_collection_accounts",
-  "landlord_gateways"
+  "landlord_gateways",
+  "landlord_leases_section",
+  "allow_landlord_tenants",
+  "landlord_rent_item"
  ],
  "fields": [
   {
@@ -62,19 +65,64 @@
    "label": "Landlord payment gateways",
    "options": "Sky Immo Landlord Gateway",
    "permlevel": 1
+  },
+  {
+   "fieldname": "landlord_leases_section",
+   "fieldtype": "Section Break",
+   "label": "Tenants registered by landlords",
+   "permlevel": 1
+  },
+  {
+   "default": "0",
+   "description": "Landlords may register a tenant on a free unit of their properties, and edit, end or cancel the leases of their properties, from the app.",
+   "fieldname": "allow_landlord_tenants",
+   "fieldtype": "Check",
+   "label": "Allow landlords to register tenants and manage leases",
+   "permlevel": 1
+  },
+  {
+   "description": "Item of the rent line on leases created by landlords. Only items with \"Rent item (Sky Immo)\" ticked.",
+   "fieldname": "landlord_rent_item",
+   "fieldtype": "Link",
+   "label": "Rent item for landlord leases",
+   "options": "Item",
+   "permlevel": 1,
+   "mandatory_depends_on": "eval:doc.allow_landlord_tenants",
+   "depends_on": "eval:doc.allow_landlord_tenants"
   }
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-09 00:00:00.000000",
+ "modified": "2026-12-23 00:00:00.000000",
  "modified_by": "Administrator",
  "module": "Immobilier",
  "name": "Sky Immo Settings",
  "owner": "Administrator",
  "permissions": [
-  {"create": 1, "email": 1, "print": 1, "read": 1, "role": "System Manager", "share": 1, "write": 1},
-  {"create": 1, "email": 1, "print": 1, "read": 1, "role": "Property Manager", "share": 1, "write": 1},
-  {"permlevel": 1, "read": 1, "role": "System Manager", "write": 1}
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "Property Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  }
  ],
  "sort_field": "modified",
  "sort_order": "DESC",

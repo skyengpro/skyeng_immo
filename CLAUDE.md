@@ -29,7 +29,7 @@ One app serves every role. The signed-in person's role decides the home screen a
 
 | Role | Sees | Can do in the app |
 | --- | --- | --- |
-| Landlord | Properties they own (`unit_owner`), their units, tenants, leases, invoices | Approve or reject maintenance requests, request payment of a due invoice, mark it as paid (when the setting allows) |
+| Landlord | Properties they own (`unit_owner`), their units, tenants, leases, invoices | Approve or reject maintenance requests, request payment of a due invoice, mark it as paid (when the setting allows), register a tenant on a free unit and edit, end or cancel the leases of their properties (when the setting allows) |
 | Tenant | Units on their leases (possibly several), leases, invoices, receipts | Create a maintenance request, mark it completed, pay a due invoice online (when its landlord has a gateway) |
 | Property Manager (mode B only) | Every property on the site, grouped by landlord | Same screens as the landlord, over the whole site |
 
@@ -59,9 +59,15 @@ rules are the same in both modes.
   local_payments payment page. The checkout page does not lead back to the app after paying.
 - No third-party payer: the tenant of the lease (`lease_customer`) is taken to be the payer and gets
   the receipt.
-- No creation or editing of landlords, properties, leases, tenants or accounts. That is the desk.
+- No creation or editing of landlords, properties or accounts in the app: only SkyEngPro staff
+  enroll landlords, from the desk ("Invite to Sky-immo"). Public sign-up stays off.
+- Tenants and leases: staff manage them in the desk. When "Allow landlords to register tenants and
+  manage leases" is on in Sky Immo Settings, the owner of a property also registers a tenant on a
+  free unit (Customer, Lease, PropMS schedule, Tenant account, invitation; never another role) and
+  edits, ends or cancels the leases of their properties (`doc/plan-landlord-registers-tenants.md`).
+  Invoices still come from PropMS's daily job.
 - Writes: maintenance (tenant creates and completes, landlord approves or rejects), the
-  landlord's "Mark as paid" and "Request payment", the tenant's "Pay".
+  landlord's "Mark as paid", "Request payment", "Add a tenant" and lease changes, the tenant's "Pay".
   Statuses: `Awaiting approval` -> `In progress` or `Rejected` -> `Completed`. The work itself is
   organised outside the app.
 
@@ -93,6 +99,8 @@ rules are the same in both modes.
   (`payment_request_for`), created as Administrator after the scope check. `sky_immo/tenant_payment.py`
   holds "Pay"; settlement is local_payments' own flow (`on_payment_authorized`, then `set_as_paid`),
   with no Sky Immo hook. Receipts go to the lease's tenant (`notifications.send_payment_emails`).
+  `sky_immo/landlord_leases.py` holds "Add a tenant" and the lease changes; it writes as Administrator
+  after the scope and owner checks, and only allowlisted fields.
   `invitation.py` backs the "Invite to Sky-immo" button
   (`public/js/customer.js`). `navigation.py` holds the apps tile, the landing page and the default app.
   `sky_immo/validation.py` holds the desk data rules (owner, single customer, company currency on a
@@ -105,7 +113,9 @@ rules are the same in both modes.
   (`Sky Immo Company Account`), one Payment Gateway Account per landlord (`Sky Immo Landlord Gateway`,
   hidden without `local_payments`). Its "Create account" and "Create modes" actions create accounting
   records only on an administrator's click. An existing account is never changed; an existing mode
-  only gains a line for a company it has none for. Install and migrate create none.
+  only gains a line for a company it has none for. Install and migrate create none. Also at
+  permlevel 1: the switch letting landlords register tenants and manage leases, and the rent item of
+  those leases.
 - Landlord and tenant app: Vue 3 + frappe-ui + Vite in `frontend/`, served at `/sky-immo` by
   `www/sky_immo.py` through `website_route_rules`. `bench build` builds it into
   `skyeng_immo/public/frontend/` and `skyeng_immo/www/sky_immo.html` (both gitignored).
@@ -123,6 +133,10 @@ rules are the same in both modes.
    read another landlord's data, a tenant must never read another tenant's.
 4. API endpoints check permissions explicitly. No `allow_guest`, no `ignore_permissions` to make a
    screen work; fix the permission model instead.
+   Known exceptions, each after an explicit scope and owner check: "Mark as paid" and the online
+   payment (ERPNext checks permissions with no flag to skip them), and the landlord's tenants and
+   leases (`landlord_leases.py`: DocPerms on Lease would expose every field through /api/resource,
+   the endpoints write allowlisted fields only).
 5. Fixtures are explicit allowlists by name. Never a broad filter (e.g. `is_public = 1`): it would
    make this app own and overwrite ERPNext's built-in records on every migrate.
 6. A fresh install yields a working app: roles, custom fields and config ship in code or fixtures,

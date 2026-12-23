@@ -19,10 +19,23 @@ class SkyImmoSettings(Document):
 	def validate(self):
 		self.validate_direct_collection_accounts()
 		self.validate_landlord_gateways()
+		self.validate_landlord_rent_item()
 
 	def on_update(self):
 		# Frappe caches each user's landing page, which depends on the mode.
 		frappe.cache.delete_key("home_page")
+
+	def validate_landlord_rent_item(self):
+		if not self.allow_landlord_tenants:
+			return
+		if not self.landlord_rent_item:
+			frappe.throw(_("Choose the rent item for leases created by landlords."))
+		if not frappe.db.get_value("Item", self.landlord_rent_item, "sky_immo_is_rent"):
+			frappe.throw(
+				_('Item {0} is not a rent item: tick "Rent item (Sky Immo)" on it first.').format(
+					frappe.bold(self.landlord_rent_item)
+				)
+			)
 
 	def validate_direct_collection_accounts(self):
 		seen = set()
