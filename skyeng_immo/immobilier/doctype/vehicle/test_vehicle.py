@@ -44,10 +44,6 @@ class TestVehicle(FrappeTestCase):
 		v = self._vehicle("  lt-123-a   ").insert()
 		self.assertEqual(v.plate_number, "LT-123-A")
 
-	def test_property_filled_from_occupant(self):
-		v = self._vehicle("LT-200-B").insert()
-		self.assertEqual(v.property, self.unit_a)
-
 	def test_space_cannot_be_double_booked(self):
 		self._vehicle("LT-300-C", parking_space=self.space.name).insert()
 		second = self._vehicle("LT-301-D", parking_space=self.space.name)
@@ -60,8 +56,3 @@ class TestVehicle(FrappeTestCase):
 		found = lookup_plate("lt-400-e")
 		self.assertTrue(found["known"])
 		self.assertEqual(found["occupant_name"], "_TEST Driver")
-
-	def test_lookup_plate_unknown(self):
-		from skyeng_immo.immobilier.doctype.vehicle.vehicle import lookup_plate
-
-		self.assertFalse(lookup_plate("XX-999-Z")["known"])

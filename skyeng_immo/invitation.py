@@ -5,6 +5,7 @@ code create the User and the Portal User row with `ignore_permissions`, since th
 usually cannot write either.
 """
 
+from contextlib import contextmanager
 from urllib.parse import parse_qs, urlencode, urlparse
 
 import frappe
@@ -51,7 +52,8 @@ def invite_customer(customer: str, role: str | None = None) -> dict:
 	)
 	if not created:
 		user.append_roles(*roles)
-		user.save(ignore_permissions=True)
+		with without_erpnext_portal_role():
+			user.save(ignore_permissions=True)
 	link_portal_user(customer, user.name)
 
 	try:
@@ -126,8 +128,25 @@ def get_or_create_user(email: str, full_name: str, roles: list[str]):
 			"send_welcome_email": 0,
 		}
 	)
-	user.insert(ignore_permissions=True)
+	with without_erpnext_portal_role():
+		user.insert(ignore_permissions=True)
 	return user, True
+
+
+@contextmanager
+def without_erpnext_portal_role():
+	"""Save a User without ERPNext's Customer or Supplier role.
+
+	ERPNext's User.on_update (`erpnext.portal.utils.set_default_role`) gives that role to a user whose
+	email is on a Contact of a Customer or Supplier, and the role opens the ERPNext portal beside this
+	app. Its own guard flag skips it; the flag is put back afterwards.
+	"""
+	previous = frappe.flags.setting_role
+	frappe.flags.setting_role = True
+	try:
+		yield
+	finally:
+		frappe.flags.setting_role = previous
 
 
 def send_invitation(user) -> None:

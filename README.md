@@ -6,6 +6,8 @@ Staff keep managing landlords, properties, leases, tenants and payments in the d
 landlords and tenants their own interface on the same site:
 
 - **Landlord**: their properties and units, tenants, invoices, and approval of maintenance requests.
+  When Sky Immo Settings allow it, they also register a tenant on a free unit and edit, end or
+  cancel the leases of their properties. Landlords themselves are only enrolled by staff.
 - **Tenant**: their units, leases, invoices and receipts, and maintenance requests.
 
 It works in two modes: Sky owns the instance (mode A), or a customer owns it (mode B). The mode of

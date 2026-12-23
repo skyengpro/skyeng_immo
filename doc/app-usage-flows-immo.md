@@ -51,7 +51,7 @@ sequenceDiagram
     Note over S,L: A second landlord follows the same path on the same site. Neither sees the other's properties.
 ```
 
-Onboarding starts as a manual checklist for Sky staff.
+Onboarding starts as a manual checklist for Sky staff. Only Sky staff enroll a landlord: there is no public sign-up, and nothing in the app gives the Landlord role. Once enrolled, a landlord may register their own tenants (section 4.1) when Sky Immo Settings allow it.
 
 ### 1.2 Mode B: the customer sets up its instance
 
@@ -201,7 +201,7 @@ Only a user linked to the owner of the property decides: a portal user of the Cu
 
 ## 4. Landlord (both modes)
 
-The landlord consults their properties and tenants, decides on maintenance requests, and on a due invoice requests payment or marks it as paid (section 2). They record no tenant or lease.
+The landlord consults their properties and tenants, decides on maintenance requests, and on a due invoice requests payment or marks it as paid (section 2). When Sky Immo Settings allow it, they also register tenants and manage the leases of their properties (section 4.1).
 
 ```mermaid
 sequenceDiagram
@@ -228,6 +228,45 @@ sequenceDiagram
     A-->>B: Requests on their properties, by status. Approval as in section 3
     Note over B,D: From the home screen, an overdue invoice opens the tenant concerned, and a pending request opens that request.
 ```
+
+### 4.1 The landlord registers a tenant and manages the lease
+
+Only when "Allow landlords to register tenants and manage leases" is on in Sky Immo Settings (off by default), and only for a portal user of the property's owner, the rule of maintenance decisions. In mode B, the property manager does it on the customer's own properties as a portal user of its Customer.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor B as Landlord
+    participant A as App
+    participant D as Site
+    actor L as Tenant
+
+    B->>A: "Add a tenant" on a free unit (My properties or Property)
+    A-->>B: One form: rent and deposit from the property, frequency, dates, notice period
+    alt New person
+        B->>A: Name, email, optional phone
+    else One of their tenants
+        B->>A: Picks a tenant of their own properties
+    end
+    B->>A: Create the lease
+    A->>D: Checks: setting on, owner, unit free over the period, start not in the past
+    D->>D: Customer (or the person already known by that email), Lease, PropMS rent schedule
+    D->>D: Tenant account and portal link (Tenant role only)
+    D-->>L: Invitation email (a new account only)
+    Note over D: Invoices come from PropMS's daily job, as for every lease.
+    opt Later
+        B->>A: Edits the end date, rent, frequency, deposit or notice period
+        A->>D: The uninvoiced part of the schedule is rebuilt by PropMS
+        B->>A: Cancels a lease that was never invoiced
+        A->>D: Status Not Materialized, schedule removed, the unit is free again
+    end
+```
+
+- A person given by email who already exists is reused as they are (their name and details are not changed): an app account, or a Customer with that email. An email of a desk account, of an internal Customer or of the owner itself is refused. A tenant may so have leases with several landlords: each landlord sees only their own lease and its invoices.
+- A lease lasts 10 years at most. Each landlord account may try 30 times and create 10 leases per hour.
+- The start date can change, and the frequency too, only while nothing is invoiced. The end date never goes before today or into a period already invoiced. A lease with invoices is ended through its end date; cancelling it stays with staff.
+- Each lease created or changed in the app keeps who did it (Created in Sky Immo by, and a comment on the lease).
+- Never from the app: properties, landlords, the property, tenant or company of a lease, invoices.
 
 ## 5. Property manager in the app (mode B)
 

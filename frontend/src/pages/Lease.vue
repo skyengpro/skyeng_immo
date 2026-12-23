@@ -18,6 +18,13 @@
           </Panel>
           <PropertyFacts v-if="!isOwner && data.features" id="home" :features="data.features" :building-name="data.buildingName" />
           <LeaseTerms id="lease" :lease="data" />
+          <Panel v-if="isOwner && data.actions?.canEdit" id="manage" :title="t('Manage the lease')" padded>
+            <div class="grid gap-2">
+              <Btn block icon="lucide-pencil" :label="t('Edit or end the lease')" @click="editing = true" />
+              <Btn v-if="data.actions.canCancel" block variant="danger" icon="lucide-circle-x" :label="t('Cancel the lease')" @click="cancelling = true" />
+            </div>
+            <p v-if="!data.actions.canCancel" class="mt-3 text-[12.5px] text-ink-mute">{{ t('A lease with invoices cannot be cancelled here: set its end date, or ask your property manager.') }}</p>
+          </Panel>
         </aside>
 
         <div class="min-w-0 space-y-8 md:order-1">
@@ -45,11 +52,20 @@
         </div>
       </div>
     </template>
+    <EditLeaseSheet v-if="data?.actions?.canEdit" v-model:open="editing" :lease="data" @saved="saved" />
+    <Sheet :open="cancelling" :title="t('Cancel the lease?')" :message="t('The lease is cancelled as if it never ran: its rent schedule is removed and the unit is free again. The tenant keeps their account.')" @update:open="cancelling = $event">
+      <template #actions>
+        <Btn :disabled="busy" :label="t('Keep the lease')" @click="cancelling = false" />
+        <Btn variant="danger" icon="lucide-circle-x" :loading="busy" :label="t('Cancel the lease')" @click="cancel" />
+      </template>
+    </Sheet>
   </div>
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { toast } from 'frappe-ui'
 import PageHeader from '@/components/PageHeader.vue'
 import Panel from '@/components/Panel.vue'
 import Btn from '@/components/Btn.vue'
@@ -61,6 +77,9 @@ import InvoiceList from '@/components/InvoiceList.vue'
 import PaymentList from '@/components/PaymentList.vue'
 import ErrorState from '@/components/ErrorState.vue'
 import Skeleton from '@/components/Skeleton.vue'
+import Sheet from '@/components/Sheet.vue'
+import EditLeaseSheet from '@/components/EditLeaseSheet.vue'
+import { post } from '@/api'
 import { useLoad } from '@/load'
 import { t } from '@/i18n'
 import { money } from '@/format'
@@ -69,6 +88,26 @@ import { space } from '@/session'
 const props = defineProps({ id: String })
 const { data, error, reload } = useLoad('get_lease', () => ({ name: props.id }))
 const isOwner = space() === 'owner'
+const router = useRouter()
+const editing = ref(false)
+const cancelling = ref(false)
+const busy = ref(false)
+function saved(lease) {
+  data.value = lease
+}
+async function cancel() {
+  busy.value = true
+  try {
+    const { property } = await post('cancel_lease', { name: props.id })
+    toast.success(t('Lease cancelled'))
+    cancelling.value = false
+    router.replace(`/proprietaire/biens/${encodeURIComponent(property)}`)
+  } catch (e) {
+    toast.error(e.message)
+  } finally {
+    busy.value = false
+  }
+}
 // "Building · Unit": the building part, for the page eyebrow
 const building = computed(() => {
   const d = data.value?.property
@@ -82,6 +121,7 @@ const jumps = computed(() =>
         { id: 'payments', label: t('Payments received'), icon: 'lucide-banknote', count: data.value?.payments.length },
         { id: 'due', label: t('Still to collect'), icon: 'lucide-hourglass', count: data.value?.invoicesDue.length },
         { id: 'contact', label: t('Contact'), icon: 'lucide-phone' },
+        ...(data.value?.actions?.canEdit ? [{ id: 'manage', label: t('Manage the lease'), icon: 'lucide-pencil' }] : []),
       ]
     : [
         ...(data.value?.features ? [{ id: 'home', label: t('The property'), icon: 'lucide-house' }] : []),

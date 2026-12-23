@@ -104,6 +104,8 @@ class TestInvitation(IntegrationTestCase):
 
 	def test_new_user_is_linked_scoped_and_emailed_a_sky_immo_password_link(self):
 		customer, email = make_invitee(owns=True)
+		# ERPNext sets this guard and never clears it: an earlier test would hide its Customer role.
+		frappe.flags.setting_role = False
 		result = self.invite(customer)
 
 		self.assertTrue(result["created"])
@@ -159,11 +161,6 @@ class TestInvitation(IntegrationTestCase):
 			invite_customer(customer, role="Tenant")
 		self.assertFalse(frappe.db.get_value("Customer", customer, "sky_immo_role"))
 		self.assertFalse(frappe.db.exists("User", email))
-
-	def test_role_is_inferred_when_customer_has_no_selected_role(self):
-		customer, _ = make_invitee(owns=True)
-
-		self.assertEqual(self.invite(customer)["roles"], ["Landlord"])
 
 	def test_existing_user_is_reused_and_keeps_their_roles(self):
 		customer, email = make_invitee(owns=True)

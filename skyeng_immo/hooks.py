@@ -150,6 +150,7 @@ fixtures = [
 					"Sales Invoice-sky_immo_payment_requested_on",
 					"Payment Entry-sky_immo_confirmed_by",
 					"Item-sky_immo_is_rent",
+					"Lease-sky_immo_created_by",
 				],
 			]
 		],

@@ -123,5 +123,20 @@
   "default": "0",
   "insert_after": "item_group",
   "description": "Ticked on a lease item that bills the rent: on a lease, its amount defaults to the property's Rent."
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Lease",
+  "read_only": 1,
+  "module": "Immobilier",
+  "no_copy": 1,
+  "print_hide": 1,
+  "name": "Lease-sky_immo_created_by",
+  "fieldname": "sky_immo_created_by",
+  "label": "Created in Sky Immo by",
+  "fieldtype": "Link",
+  "options": "User",
+  "depends_on": "eval:doc.sky_immo_created_by",
+  "insert_after": "lease_status"
  }
 ]

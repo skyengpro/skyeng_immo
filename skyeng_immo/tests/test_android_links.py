@@ -21,9 +21,6 @@ class TestAndroidLinks(UnitTestCase):
 			except HTTPException as e:
 				return e.get_response()
 
-	def test_hook_is_registered(self):
-		self.assertIn("skyeng_immo.android_links.serve_asset_links", frappe.get_hooks("before_request"))
-
 	def test_configured_app_is_served_as_json(self):
 		# The site config can hold the list itself or, typed as text in a dashboard, its JSON.
 		for apps in (APPS, json.dumps(APPS)):

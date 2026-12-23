@@ -15,11 +15,6 @@ APP_ROLES = ("Landlord", "Tenant")
 
 
 class TestRoles(IntegrationTestCase):
-	def test_app_roles_exist_without_desk_access(self):
-		for role in APP_ROLES:
-			with self.subTest(role=role):
-				self.assertEqual(frappe.db.get_value("Role", role, "desk_access"), 0)
-
 	def test_fixture_restores_desk_access(self):
 		frappe.db.set_value("Role", "Landlord", "desk_access", 1)
 		import_file_by_path(

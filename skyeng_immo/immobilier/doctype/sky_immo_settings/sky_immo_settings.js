@@ -16,6 +16,7 @@ frappe.ui.form.on("Sky Immo Settings", {
 				account_type: ["in", ["Cash", "Bank"]],
 			},
 		}));
+		frm.set_query("landlord_rent_item", () => ({ filters: { sky_immo_is_rent: 1, disabled: 0 } }));
 		// Lists gateways paying into a direct-collection account. Save still checks every rule.
 		frm.set_query("payment_gateway_account", "landlord_gateways", (doc) => ({
 			filters: {

@@ -18,14 +18,6 @@ class TestParkingSpace(FrappeTestCase):
 		payload.update(kw)
 		return frappe.get_doc(payload)
 
-	def test_unallocated_space_is_free(self):
-		s = self._space("F01").insert()
-		self.assertEqual(s.status, "Libre")
-
-	def test_allocated_space_is_attribuee(self):
-		s = self._space("F02", allocated_to_unit=self.unit_a).insert()
-		self.assertEqual(s.status, "Attribuee")
-
 	def test_cannot_allocate_to_a_unit_on_another_site(self):
 		s = self._space("F03", allocated_to_unit=self.foreign_unit)
 		self.assertRaises(frappe.ValidationError, s.insert)

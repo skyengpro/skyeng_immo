@@ -25,7 +25,9 @@
         </LeaseTerms>
         <Panel v-else id="lease" :title="t('Current lease')" padded>
           <p class="text-[14px] text-ink-mute">{{ t('This property is vacant. No lease is running.') }}</p>
+          <Btn v-if="data.canAddTenant" class="mt-4" variant="brand" block icon="lucide-user-plus" :label="t('Add a tenant')" @click="adding = true" />
         </Panel>
+        <Btn v-if="data.currentLease?.actions?.canEdit" variant="secondary" block icon="lucide-pencil" :label="t('Manage the lease')" :to="leaseHref(data.currentLease.id)" />
       </aside>
 
       <div class="min-w-0 space-y-8 md:order-1">
@@ -62,11 +64,13 @@
         </section>
       </div>
     </div>
+    <NewLeaseSheet v-if="data?.canAddTenant" v-model:open="adding" :property="data.id" @created="created" />
   </div>
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import PageHeader from '@/components/PageHeader.vue'
 import Panel from '@/components/Panel.vue'
 import IssueList from '@/components/IssueList.vue'
@@ -82,6 +86,7 @@ import ScheduleList from '@/components/ScheduleList.vue'
 import InvoiceList from '@/components/InvoiceList.vue'
 import ErrorState from '@/components/ErrorState.vue'
 import Skeleton from '@/components/Skeleton.vue'
+import NewLeaseSheet from '@/components/NewLeaseSheet.vue'
 import { useLoad } from '@/load'
 import { t } from '@/i18n'
 import { date } from '@/format'
@@ -89,6 +94,22 @@ import { date } from '@/format'
 const props = defineProps({ id: String })
 const { data, error, reload } = useLoad('get_property', () => ({ name: props.id }))
 const leaseHref = (id) => `/proprietaire/baux/${encodeURIComponent(id)}`
+const route = useRoute()
+const router = useRouter()
+// "Add a tenant" from the list of properties opens the form here (?add=1). The query is dropped at
+// once, so it cannot race the move to the new lease once the form is sent.
+const adding = ref(false)
+watch(
+  () => data.value?.canAddTenant,
+  (can) => {
+    if (!route.query.add) return
+    if (can) adding.value = true
+    router.replace({ query: { ...route.query, add: undefined } })
+  },
+)
+function created(result) {
+  router.push(leaseHref(result.lease))
+}
 const tab = ref('due')
 const due = computed(() => (data.value?.invoices || []).filter((i) => i.outstanding > 0))
 const paid = computed(() => (data.value?.invoices || []).filter((i) => i.outstanding <= 0))

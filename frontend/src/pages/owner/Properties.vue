@@ -48,6 +48,9 @@
                 </div>
                 <span class="lucide-chevron-right size-4 text-ink-faint transition group-hover:translate-x-0.5 group-hover:text-ink-soft" />
               </RouterLink>
+              <div v-if="u.canAddTenant" class="-mt-1 px-4 pb-3.5 md:px-5">
+                <Btn size="sm" icon="lucide-user-plus" :label="t('Add a tenant')" :to="{ path: `/proprietaire/biens/${encodeURIComponent(u.id)}`, query: { add: 1 } }" />
+              </div>
             </li>
           </ul>
         </section>

@@ -57,7 +57,11 @@ class Vehicle(Document):
 
 @frappe.whitelist()
 def lookup_plate(plate: str) -> dict:
-	"""Barrier lookup: whose car is this, and is it expected here?"""
+	"""Barrier lookup: whose car is this, and is it expected here?
+
+	It reveals an occupant's name and unit, so only users who may read vehicles (staff, guards).
+	"""
+	frappe.has_permission("Vehicle", "read", throw=True)
 	plate = " ".join((plate or "").upper().split())
 	v = frappe.db.get_value(
 		"Vehicle",

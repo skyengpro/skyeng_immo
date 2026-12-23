@@ -1338,3 +1338,153 @@ msgstr "Factures en attente"
 
 msgid "Unexpected error, see the Error Log."
 msgstr "Erreur inattendue, voir l'Error Log."
+
+msgid "This email address cannot be used here. Ask your property manager."
+msgstr "Cette adresse email ne peut pas être utilisée ici. Demandez à votre gestionnaire."
+
+msgid "Landlords cannot register tenants on this site."
+msgstr "Les propriétaires ne peuvent pas enregistrer de locataires sur ce site."
+
+msgid "Only the owner of the property can do this."
+msgstr "Seul le propriétaire du bien peut faire cela."
+
+msgid "No rent item is set for landlords. Ask your property manager."
+msgstr "Aucun article de loyer n'est défini pour les propriétaires. Demandez à votre gestionnaire."
+
+msgid "This unit is in renovation."
+msgstr "Ce logement est en rénovation."
+
+msgid "The company of this property has no currency. Ask your property manager."
+msgstr "La société de ce bien n'a pas de devise. Demandez à votre gestionnaire."
+
+msgid "Too many new leases in one hour. Please try again later."
+msgstr "Trop de nouveaux baux en une heure. Réessayez plus tard."
+
+msgid "A lease is made on a unit, not on a building."
+msgstr "Un bail porte sur un logement, pas sur un immeuble."
+
+msgid "Invalid payment frequency."
+msgstr "Fréquence de paiement invalide."
+
+msgid "Enter the start and end dates."
+msgstr "Saisissez les dates de début et de fin."
+
+msgid "The lease cannot start in the past."
+msgstr "Le bail ne peut pas commencer dans le passé."
+
+msgid "The end date must be after the start date."
+msgstr "La date de fin doit être après la date de début."
+
+msgid "Enter the monthly rent."
+msgstr "Saisissez le loyer mensuel."
+
+msgid "The deposit cannot be negative."
+msgstr "La caution ne peut pas être négative."
+
+msgid "Enter the tenant's name."
+msgstr "Saisissez le nom du locataire."
+
+msgid "Enter a valid email address: the invitation is sent there."
+msgstr "Saisissez une adresse email valide : l'invitation y est envoyée."
+
+msgid "Invalid phone number."
+msgstr "Numéro de téléphone invalide."
+
+msgid "The rent schedule of this lease could not be made. Ask your property manager."
+msgstr "L'échéancier de ce bail n'a pas pu être créé. Demandez à votre gestionnaire."
+
+msgid "This lease has ended: it can no longer be changed here."
+msgstr "Ce bail est terminé : il ne peut plus être modifié ici."
+
+msgid "This lease has invoices: ask your property manager to cancel it, or change its end date."
+msgstr "Ce bail a des factures : demandez à votre gestionnaire de l'annuler, ou modifiez sa date de fin."
+
+msgid "Created in Sky Immo by {0}."
+msgstr "Créé dans Sky Immo par {0}."
+
+msgid "Not a unit"
+msgstr "Pas un logement"
+
+msgid "Invalid date."
+msgstr "Date invalide."
+
+msgid "Dates missing"
+msgstr "Dates manquantes"
+
+msgid "Rent missing"
+msgstr "Loyer manquant"
+
+msgid "Notice period missing"
+msgstr "Préavis manquant"
+
+msgid "Name missing"
+msgstr "Nom manquant"
+
+msgid "Email missing"
+msgstr "Email manquant"
+
+msgid "Not saved"
+msgstr "Non enregistré"
+
+msgid "Lease ended"
+msgstr "Bail terminé"
+
+msgid "The start date cannot change once the lease has been invoiced."
+msgstr "La date de début ne peut plus changer une fois le bail facturé."
+
+msgid "The payment frequency cannot change once the lease has been invoiced."
+msgstr "La fréquence de paiement ne peut plus changer une fois le bail facturé."
+
+msgid "This lease has no single rent line: ask your property manager to change its rent."
+msgstr "Ce bail n'a pas une seule ligne de loyer : demandez à votre gestionnaire de changer son loyer."
+
+msgid "Changed in Sky Immo by {0}."
+msgstr "Modifié dans Sky Immo par {0}."
+
+msgid "Cancelled in Sky Immo by {0}."
+msgstr "Annulé dans Sky Immo par {0}."
+
+msgid "Choose the rent item for leases created by landlords."
+msgstr "Choisissez l'article de loyer des baux créés par les bailleurs."
+
+msgid "Enter the notice period, in days (0 to {0})."
+msgstr "Saisissez le préavis, en jours (0 à {0})."
+
+msgid "Invalid name: {0} characters at most, without < or >."
+msgstr "Nom invalide : {0} caractères au plus, sans < ni >."
+
+msgid "The unit is already let from {0} to {1}."
+msgstr "Le logement est déjà loué du {0} au {1}."
+
+msgid "No outgoing email is set up, so the invitation cannot be sent. Ask your property manager."
+msgstr "Aucun email sortant n'est configuré, l'invitation ne peut donc pas être envoyée. Demandez à votre gestionnaire."
+
+msgid "The end date cannot be before {0}."
+msgstr "La date de fin ne peut pas être avant le {0}."
+
+msgid "Item {0} is not a rent item: tick \"Rent item (Sky Immo)\" on it first."
+msgstr "L'article {0} n'est pas un article de loyer : cochez d'abord « Rent item (Sky Immo) » dessus."
+
+msgid "Tenants registered by landlords"
+msgstr "Locataires enregistrés par les bailleurs"
+
+msgid "Allow landlords to register tenants and manage leases"
+msgstr "Autoriser les bailleurs à enregistrer des locataires et gérer les baux"
+
+msgid "Landlords may register a tenant on a free unit of their properties, and edit, end or cancel the leases of their properties, from the app."
+msgstr "Les bailleurs peuvent enregistrer un locataire sur un logement libre de leurs biens, et modifier, terminer ou annuler les baux de leurs biens, depuis l'application."
+
+msgid "Rent item for landlord leases"
+msgstr "Article de loyer des baux des bailleurs"
+
+msgid "Item of the rent line on leases created by landlords. Only items with \"Rent item (Sky Immo)\" ticked."
+msgstr "Article de la ligne de loyer des baux créés par les bailleurs. Seulement les articles avec « Rent item (Sky Immo) » coché."
+
+msgid "Created in Sky Immo by"
+msgstr "Créé dans Sky Immo par"
+
+msgid "Too many attempts in one hour. Please try again later."
+msgstr "Trop de tentatives en une heure. Réessayez plus tard."
+
+msgid "A lease lasts {0} years at most."
+msgstr "Un bail dure {0} ans au plus."

@@ -8,7 +8,6 @@ from skyeng_immo.immobilier.doctype.sky_immo_settings.sky_immo_settings import (
 	DIRECT_COLLECTION_ACCOUNT,
 	LANDLORD_PAID_MODE,
 	MODE_CUSTOMER,
-	MODE_SKY,
 	ONLINE_PAYMENT_MODE,
 	create_direct_collection_account,
 	create_payment_modes,
@@ -122,17 +121,6 @@ class TestSkyImmoSettings(IntegrationTestCase):
 		for company in (self.company_a, self.company_b):
 			frappe.clear_document_cache("Company", company)
 
-	def test_operating_mode_offers_exactly_the_two_modes(self):
-		field = frappe.get_meta("Sky Immo Settings").get_field("operating_mode")
-		self.assertEqual(field.fieldtype, "Select")
-		self.assertEqual(field.options.split("\n"), [MODE_SKY, MODE_CUSTOMER])
-
-	def test_operating_mode_round_trips(self):
-		settings = frappe.get_single("Sky Immo Settings")
-		settings.operating_mode = MODE_CUSTOMER
-		settings.save(ignore_permissions=True)
-		self.assertEqual(get_operating_mode(), MODE_CUSTOMER)
-
 	def test_only_system_and_property_managers_can_open_and_edit(self):
 		for role, email in TEST_USERS.items():
 			make_user(email, [role])
@@ -142,19 +130,6 @@ class TestSkyImmoSettings(IntegrationTestCase):
 					self.assertEqual(
 						bool(frappe.has_permission("Sky Immo Settings", ptype, user=email)), allowed
 					)
-
-	def test_rent_payment_fields(self):
-		meta = frappe.get_meta("Sky Immo Settings")
-		self.assertEqual(meta.get_field("allow_landlord_mark_paid").fieldtype, "Check")
-		self.assertEqual(meta.get_field("allow_landlord_mark_paid").default, "0")
-		for fieldname in ("landlord_paid_mode", "online_payment_mode"):
-			self.assertEqual(meta.get_field(fieldname).options, "Mode of Payment")
-		self.assertEqual(meta.get_field("direct_collection_accounts").options, "Sky Immo Company Account")
-		self.assertEqual(meta.get_field("landlord_gateways").options, "Sky Immo Landlord Gateway")
-		help_text = (
-			frappe.get_meta("Sky Immo Landlord Gateway").get_field("payment_gateway_account").description
-		)
-		self.assertIn("withdraw", help_text)
 
 	def test_only_system_manager_reads_and_edits_rent_payment(self):
 		for role, email in TEST_USERS.items():

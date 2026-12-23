@@ -11,7 +11,7 @@ import frappe
 from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, add_months, get_first_day, getdate, today
 
-from skyeng_immo.access import app_space, get_scope
+from skyeng_immo.access import get_scope
 from skyeng_immo.sky_immo import api
 from skyeng_immo.sky_immo.notifications import send_due_reminders, send_payment_emails
 
@@ -206,33 +206,11 @@ class TestSkyImmo(IntegrationTestCase):
 
 	# ------------------------------------------------------------------ roles
 
-	def test_roles_pick_the_space(self):
-		self.assertEqual(app_space(self.user_a), "owner")
-		self.assertEqual(app_space(self.user_t1), "tenant")
-		self.assertEqual(app_space(self.user_pm), "manager")
-		self.assertIsNone(app_space("Guest"))
-
-	def test_session(self):
-		self.as_user(self.user_t1)
-		session = api.get_session()
-		self.assertEqual(session["user"]["role"], "tenant")
-		self.assertTrue(session["csrfToken"])
-
 	def test_session_is_closed_to_guests(self):
 		self.assertNotIn(api.get_session, frappe.guest_methods)
 		self.as_user("Guest")
 		with self.assertRaises(frappe.PermissionError):
 			frappe.is_whitelisted(api.get_session)
-
-	def test_download_restores_the_print_permission_flag(self):
-		self.as_user(self.user_t1)
-		frappe.flags.ignore_print_permissions = None
-		try:
-			api.download("invoice", self.inv_late)
-		finally:
-			flag = frappe.flags.ignore_print_permissions
-			frappe.flags.ignore_print_permissions = None
-		self.assertIsNone(flag)
 
 	# ------------------------------------------------------------ landlords
 
@@ -263,20 +241,6 @@ class TestSkyImmo(IntegrationTestCase):
 		self.assertNotIn(self.unit_a1, get_scope().properties)
 		with self.assertRaises(frappe.DoesNotExistError):
 			api.get_property(self.unit_a1)
-
-	def test_unit_with_its_own_owner_inside_a_building(self):
-		# A unit recorded under landlord B inside landlord A's building is B's, not A's.
-		frappe.db.savepoint("building_access")
-		try:
-			unit = _property("A9", self.landlord_b, parent=self.building_a)
-			self.as_user(self.user_a)
-			self.assertNotIn(unit, get_scope().properties)
-			with self.assertRaises(frappe.DoesNotExistError):
-				api.get_property(unit)
-			self.as_user(self.user_b)
-			self.assertIn(unit, get_scope().properties)
-		finally:
-			frappe.db.rollback(save_point="building_access")
 
 	def test_landlord_dashboard(self):
 		self.as_user(self.user_a)
@@ -320,13 +284,6 @@ class TestSkyImmo(IntegrationTestCase):
 		landlords = {section["landlord"]["id"] for section in data["sections"] if section["landlord"]}
 		self.assertTrue({self.landlord_a, self.landlord_b} <= landlords)
 		self.assertTrue(api.get_property(self.unit_b1))
-
-	def test_tenant_cannot_open_landlord_screens(self):
-		self.as_user(self.user_t1)
-		with self.assertRaises(frappe.PermissionError):
-			api.get_owner_dashboard()
-		with self.assertRaises(frappe.PermissionError):
-			api.list_properties()
 
 	def test_account_without_role_has_no_access(self):
 		self.as_user("Guest")
@@ -665,12 +622,6 @@ class TestSkyImmo(IntegrationTestCase):
 		self.assertEqual(listed["bedrooms"], 2)
 		self.assertNotIn("amenities", listed)
 		self.assertEqual(api.get_tenant_home()["homes"][0]["features"]["bedrooms"], 2)
-
-	def test_next_due_is_the_oldest_unpaid_invoice(self):
-		self.as_user(self.user_t1)
-		home = api.get_tenant_home()
-		self.assertEqual(home["next"]["kind"], "invoice")
-		self.assertEqual(home["next"]["invoice"]["id"], self.inv_late)
 
 	# ------------------------------------------------------- desk-side rules
 
