@@ -53,6 +53,8 @@ class VisitorLog(Document):
 @frappe.whitelist()
 def check_out_visitor(name: str) -> str:
 	"""One-click sortie from the gate. Returns the visit duration in minutes."""
+	# Checked before the visit is read, since its messages name the visitor; save() checks the visit.
+	frappe.has_permission("Visitor Log", "write", throw=True)
 	doc = frappe.get_doc("Visitor Log", name)
 	if doc.check_out:
 		frappe.throw(_("{0} est deja sorti a {1}.").format(doc.visitor_name, doc.check_out))
@@ -63,11 +65,14 @@ def check_out_visitor(name: str) -> str:
 
 @frappe.whitelist()
 def currently_inside(property_name: str | None = None) -> list[dict]:
-	"""Everyone still on site. The question a guard actually asks."""
+	"""Everyone still on site. The question a guard actually asks.
+
+	`get_list` applies the caller's permissions: landlords and tenants get a PermissionError.
+	"""
 	filters = {"status": "A l'interieur"}
 	if property_name:
 		filters["visiting_property"] = property_name
-	return frappe.get_all(
+	return frappe.get_list(
 		"Visitor Log",
 		filters=filters,
 		fields=[

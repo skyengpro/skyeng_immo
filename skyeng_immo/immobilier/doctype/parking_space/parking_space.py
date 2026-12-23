@@ -45,6 +45,7 @@ class ParkingSpace(Document):
 @frappe.whitelist()
 def parking_summary(property_name: str | None = None) -> list[dict]:
 	"""Places par unite - repond a 'combien de voitures par appartement'."""
+	frappe.has_permission("Parking Space", "read", throw=True)
 	space = frappe.qb.DocType("Parking Space")
 	vehicle = frappe.qb.DocType("Vehicle")
 	query = (
