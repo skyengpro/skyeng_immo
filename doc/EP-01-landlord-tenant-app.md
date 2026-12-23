@@ -50,8 +50,17 @@ Work specific to this mode:
 | Tenant | Properties on the tenant's leases |
 
 - Landlords and tenants read data only through app endpoints filtered by the signed-in user. They get no direct access to PropMS or ERPNext doctypes.
-- All management stays in the desk: properties, leases, tenants, payments, accounts. The app is read-only, apart from the tenant's maintenance request.
-- Staff create accounts in the desk. The person gets an invitation by email.
+- All management stays in the desk: properties, leases, tenants, payments, accounts. The app is read-only, apart from the tenant's maintenance request, the rent actions of the payment ADR, and the landlord's tenants and leases (update below).
+- Staff create accounts in the desk. The person gets an invitation by email. Landlords are only enrolled by staff; public sign-up stays off.
+
+### Update 2026-12-23: landlords register their tenants
+
+SkyEngPro keeps landlord enrollment to itself, and lets an enrolled landlord register their own tenants, when "Allow landlords to register tenants and manage leases" is on in Sky Immo Settings (off by default):
+
+- On a free unit of their property, "Add a tenant" opens one form: the tenant (a new person, or one of their own tenants), dates, payment frequency, monthly rent and deposit prefilled from the property, notice period. Creating the lease creates the Customer (or reuses the person named by the email, never changing them), the Lease with one rent line (item set in the settings), PropMS's rent schedule, a Tenant account and the invitation email. PropMS's daily job creates the invoices.
+- On a lease of their property, the landlord edits the end date, rent, frequency, deposit and notice period (start date and frequency only while nothing is invoiced), ends it earlier through its end date, and cancels it while nothing is invoiced (PropMS status Not Materialized).
+- Never from the app: properties, landlords, the property, tenant or company of a lease, or any role other than Tenant.
+- Plan and rules: `doc/plan-landlord-registers-tenants.md`.
 - Staff record each payment received in the desk as a Payment Entry. The app then shows the invoice as paid, with its receipt.
 - French and English.
 - Phone first, and the same app runs on tablet and in a desktop browser.
@@ -124,7 +133,7 @@ its reason and the other dates are still billed.
 
 - Online payment. The payment design is not decided yet.
 - Per-property manager and coordinator roles. System Manager and Property Manager cover staff access for now.
-- Any landlord action: recording payments, adding tenants, editing leases.
+- Landlord actions other than those listed in "Update 2026-12-23" below (recording payments in the desk sense, creating properties or landlords).
 - Owner statements, management fees and payouts to landlords.
 - Landlord view of maintenance requests, and tenant feedback on a resolved request.
 - Meters, insurance, checklists and keys.

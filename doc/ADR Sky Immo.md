@@ -52,6 +52,10 @@ Mode B, "A customer owns an instance". A customer who owns several properties, o
 * What landlords and tenants see depends on what staff enter in the administration interface: the right owner on each property, the right tenant on each lease.
 * PropMS has no landlord approval for maintenance requests. The app adds it and must keep it consistent with the requests the property manager sees.
 
+### Update 2026-12-23: landlords register their tenants
+
+SkyEngPro enrolls landlords itself (desk only, no public sign-up). An enrolled landlord may now register a tenant on a free unit of their property, and edit, end or cancel the leases of their properties, from the app, when Sky Immo Settings allow it. This narrows point 1 above for tenants and leases only: properties, landlords, accounting and payments stay in the administration interface. PropMS is still not modified: the app creates the Lease and calls PropMS's own schedule builder, and PropMS's daily job invoices. Details: `doc/plan-landlord-registers-tenants.md`.
+
 ## Implementation
 
 | Order | Step                                                                   | Ticket  |
