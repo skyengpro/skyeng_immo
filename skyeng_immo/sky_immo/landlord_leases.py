@@ -253,9 +253,10 @@ def _attempts_key(user: str) -> str:
 def _count_attempt(user: str) -> None:
 	"""Count every call, refused or not, for an hour. Kept in the cache, so a rollback keeps it."""
 	key = _attempts_key(user)
-	if not frappe.cache.get(key):
-		frappe.cache.setex(key, 3600, 0)
-	if frappe.cache.incrby(key, 1) > ATTEMPTS_PER_HOUR:
+	attempts = frappe.cache.incrby(key, 1)
+	if attempts == 1:
+		frappe.cache.expire(key, 3600)
+	if attempts > ATTEMPTS_PER_HOUR:
 		frappe.throw(_("Too many attempts in one hour. Please try again later."))
 
 
@@ -631,7 +632,8 @@ def update_lease(
 		if terms.start_date < getdate(today()):
 			frappe.throw(_("The lease cannot start in the past."), title=_("Invalid date"))
 	if terms.end_date != getdate(doc.end_date):
-		floor = max(filter(None, [getdate(today()), terms.start_date, _last_invoiced_start(lease_name)]))
+		candidates = [getdate(today()), terms.start_date, _last_invoiced_start(lease_name)]
+		floor = max(d for d in candidates if d)
 		if terms.end_date < floor:
 			frappe.throw(
 				_("The end date cannot be before {0}.").format(formatdate(floor)),
