@@ -9,7 +9,7 @@
       </div>
       <div class="flex shrink-0 flex-col items-end gap-1">
         <span class="whitespace-nowrap text-[14px] font-semibold text-ink tabular">{{ money(p.amount) }}</span>
-        <a :href="downloadUrl('receipt', p.id)" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[12.5px] font-medium text-sky-mid hover:underline">
+        <a :href="downloadUrl('receipt', p.id)" class="inline-flex items-center gap-1 text-[12.5px] font-medium text-sky-mid hover:underline">
           <span class="lucide-download size-3.5" />{{ t('Receipt') }}
         </a>
       </div>

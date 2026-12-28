@@ -18,7 +18,7 @@
             <Btn v-if="!isOwner && data.canPay" variant="brand" block icon="lucide-smartphone" :loading="paying" :label="t('Pay')" @click="pay" />
             <Btn v-if="isOwner && data.paymentRequest" block icon="lucide-send" :loading="requesting" :disabled="!data.paymentRequest.availableToday" :label="data.paymentRequest.availableToday ? t('Request payment') : t('Payment requested today')" @click="requestPayment" />
             <Btn v-if="isOwner && data.canMarkPaid" variant="brand" block icon="lucide-banknote" :label="t('Mark as paid')" @click="marking = true" />
-            <Btn variant="primary" block icon="lucide-download" :label="t('Download the invoice')" :href="downloadUrl('invoice', data.id)" target="_blank" />
+            <Btn variant="primary" block icon="lucide-download" :label="t('Download the invoice')" :href="downloadUrl('invoice', data.id)" />
             <Btn v-if="isOwner && data.leaseId" block icon="lucide-user-round" :label="t('See the tenant')" :to="back" />
           </div>
         </Panel>

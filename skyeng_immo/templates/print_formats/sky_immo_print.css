@@ -1,0 +1,25 @@
+/* Shared by the Sky Immo print formats. Tables only: wkhtmltopdf has no flexbox or grid.
+   No letterhead: ERPNext's default one is built for Chrome and repeats this header. */
+/* Starts lower than the page margin alone, so the document does not sit against the top edge. */
+.sky-print { padding-top: 25mm; font-size: 12px; color: #1f2937; }
+.sky-print table { width: 100%; border-collapse: collapse; }
+.sky-print td, .sky-print th { padding: 6px 8px; vertical-align: top; text-align: left; }
+.sky-print .right { text-align: right; }
+.sky-print .nowrap { white-space: nowrap; }
+.sky-print .muted { color: #6b7280; }
+.sky-print .cap { display: block; margin-bottom: 2px; color: #6b7280; font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; }
+.sky-print .head td { padding: 0 0 18px; }
+.sky-print .company { font-size: 16px; font-weight: bold; }
+.sky-print .title { font-size: 20px; font-weight: bold; }
+.sky-print .stamp { display: inline-block; margin-top: 6px; padding: 2px 10px; border: 2px solid; font-weight: bold; font-size: 12px; }
+.sky-print .stamp.paid { color: #15803d; }
+.sky-print .stamp.void { color: #b91c1c; }
+.sky-print .box { margin-bottom: 18px; border: 1px solid #e5e7eb; }
+.sky-print .box td { width: 33%; }
+.sky-print .lines th { border-bottom: 1px solid #d1d5db; color: #6b7280; font-size: 10px; text-transform: uppercase; }
+.sky-print .lines td { border-bottom: 1px solid #f3f4f6; }
+.sky-print .totals { width: 50%; margin: 12px 0 0 50%; }
+.sky-print .totals .grand td { border-top: 1px solid #d1d5db; font-weight: bold; font-size: 14px; }
+.sky-print .amount { font-size: 22px; font-weight: bold; }
+.sky-print h4 { margin: 24px 0 6px; font-size: 13px; }
+.sky-print .words { margin-top: 12px; }

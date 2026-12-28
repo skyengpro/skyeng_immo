@@ -77,6 +77,14 @@ scheduler_events = {
 	"hourly": ["skyeng_immo.sky_immo.notifications.send_due_reminders"],
 }
 
+# Data of the Sky Immo print formats, read in their Jinja.
+jinja = {
+	"methods": [
+		"skyeng_immo.sky_immo.print_context.sky_immo_rent_invoice",
+		"skyeng_immo.sky_immo.print_context.sky_immo_receipt",
+	]
+}
+
 # Fixtures ship the dashboard so a fresh install brings the whole thing, not
 # just empty DocTypes. Order matters: cards, charts and reports must exist
 # before the Workspace that references them.
@@ -156,6 +164,8 @@ fixtures = [
 		],
 	},
 	{"dt": "Email Template", "filters": [["name", "=", "Sky Immo account invitation"]]},
+	# The PDFs the app downloads (sky_immo/print_context.py); staff keep ERPNext's own formats in the desk.
+	{"dt": "Print Format", "filters": [["name", "in", ["Sky Immo Rent Invoice", "Sky Immo Receipt"]]]},
 	{"dt": "Workspace", "filters": [["name", "=", "Immobilier"]]},
 	{"dt": "Workspace Sidebar", "filters": [["name", "=", "Immobilier"]]},
 	{"dt": "Desktop Icon", "filters": [["label", "=", "Immobilier"]]},
