@@ -714,7 +714,7 @@ def cancel_lease(name: str) -> dict:
 
 @frappe.whitelist(methods=["GET"])
 def download(kind: str, name: str):
-	"""PDF of an invoice or of a receipt (the Payment Entry), from the standard print format."""
+	"""PDF of an invoice or of a receipt (the Payment Entry), from the standard print format, as a download."""
 	scope = _scope()
 	if kind == "invoice":
 		if not _can_see_invoice(scope, name):
@@ -759,7 +759,8 @@ def download(kind: str, name: str):
 
 	frappe.local.response.filename = "{}.pdf".format(re.sub(r"[^\w.-]+", "-", name))
 	frappe.local.response.filecontent = pdf
-	frappe.local.response.type = "pdf"
+	# "download" sends it as an attachment, so a phone saves it instead of opening a viewer.
+	frappe.local.response.type = "download"
 
 
 # --------------------------------------------------------------------------- #

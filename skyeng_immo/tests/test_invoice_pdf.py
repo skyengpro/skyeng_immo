@@ -5,6 +5,7 @@ from frappe.tests import IntegrationTestCase
 from frappe.utils import set_request
 
 from skyeng_immo.api import download_invoice_pdf
+from skyeng_immo.sky_immo import api as app_api
 from skyeng_immo.tests.utils import SharedSite
 
 
@@ -77,3 +78,16 @@ class TestInvoicePdf(IntegrationTestCase):
 		with self.assertRaises(frappe.PermissionError):
 			self.download("tenant1", self.site.invoice_2a)
 		self.assertFalse(frappe.flags.ignore_print_permissions)
+
+	def test_the_app_sends_an_invoice_in_scope_as_a_file_to_save(self):
+		s = self.site
+		with self.set_user(s.users["tenant1"]):
+			app_api.download("invoice", s.invoice_1a)
+		self.assertEqual(frappe.local.response.type, "download")
+		self.assertEqual(frappe.local.response.filename, f"{s.invoice_1a}.pdf")
+		self.assertTrue(frappe.local.response.filecontent.startswith(b"%PDF"))
+
+		frappe.local.response = frappe._dict()
+		with self.set_user(s.users["landlord2"]), self.assertRaises(frappe.DoesNotExistError):
+			app_api.download("invoice", s.invoice_1a)
+		self.assertFalse(frappe.local.response.get("filecontent"))
