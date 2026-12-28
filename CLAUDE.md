@@ -81,7 +81,9 @@ rules are the same in both modes.
   PropMS's Lease Status / Property Status records (its seeding patches, skipped by a fresh install),
   run on `after_install` and `after_migrate`. Must stay idempotent. `before_uninstall` drops the
   Asset custom fields.
-- `fixtures/`: roles `Landlord` and `Tenant` (`desk_access = 0`, restored on every migrate), then
+- `fixtures/`: roles `Landlord` and `Tenant` (`desk_access = 0`, restored on every migrate), the print
+  formats `Sky Immo Rent Invoice` and `Sky Immo Receipt` (their Jinja is in `templates/print_formats/`,
+  their data in `sky_immo/print_context.py`, exposed through `hooks.jinja`; tables only, for wkhtmltopdf), then
   Number Cards, Dashboard Charts, Reports, Workspace, Workspace Sidebar, Desktop Icon of the
   `Immobilier` dashboard. Order in `hooks.fixtures` matters (cards/charts before workspace).
 - Access: `access.py` holds `get_scope(user)`, the one computation of what a user may see (owner

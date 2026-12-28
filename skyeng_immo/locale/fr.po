@@ -1488,3 +1488,39 @@ msgstr "Trop de tentatives en une heure. Réessayez plus tard."
 
 msgid "A lease lasts {0} years at most."
 msgstr "Un bail dure {0} ans au plus."
+
+msgid "Rent invoice"
+msgstr "Facture de loyer"
+
+msgid "Rent receipt"
+msgstr "Quittance de loyer"
+
+msgid "PAID"
+msgstr "PAYÉE"
+
+msgid "Invoice date"
+msgstr "Date de facture"
+
+msgid "Due date"
+msgstr "Date d'échéance"
+
+msgid "Subtotal"
+msgstr "Sous-total"
+
+msgid "Already paid"
+msgstr "Déjà payé"
+
+msgid "Still to pay"
+msgstr "Reste à payer"
+
+msgid "Mode of payment"
+msgstr "Mode de paiement"
+
+msgid "Paid online"
+msgstr "Paiement en ligne"
+
+msgid "Paid to the landlord"
+msgstr "Payé au bailleur"
+
+msgid "Amount received"
+msgstr "Montant reçu"

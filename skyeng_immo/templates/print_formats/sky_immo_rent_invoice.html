@@ -1,0 +1,72 @@
+{#- Print format "Sky Immo Rent Invoice" (fixture). Values come from users: every one goes through `e`. -#}
+{%- set ctx = sky_immo_rent_invoice(doc) -%}
+{%- macro money(value) -%}{{ frappe.utils.fmt_money(value, currency=doc.currency) }}{%- endmacro -%}
+{%- set day = frappe.utils.formatdate -%}
+<style>{% include "skyeng_immo/templates/print_formats/sky_immo_print.css" %}</style>
+<div class="sky-print">
+	<table class="head">
+		<tr>
+			<td><div class="company">{{ doc.company | e }}</div></td>
+			<td class="right">
+				<div class="title">{{ _("Rent invoice") }}</div>
+				<div class="muted">{{ doc.name | e }}</div>
+				{% if doc.docstatus == 2 %}<div class="stamp void">{{ _("CANCELLED") }}</div>
+				{% elif doc.docstatus == 0 %}<div class="stamp void">{{ _("DRAFT") }}</div>
+				{% elif doc.outstanding_amount <= 0 %}<div class="stamp paid">{{ _("PAID") }}</div>{% endif %}
+			</td>
+		</tr>
+	</table>
+
+	<table class="box">
+		<tr>
+			<td><div class="cap">{{ _("Tenant") }}</div>{{ (doc.customer_name or doc.customer) | e }}</td>
+			<td><div class="cap">{{ _("Landlord") }}</div>{{ (ctx.landlord or "") | e }}</td>
+			<td><div class="cap">{{ _("Unit") }}</div>{{ (ctx.unit or "") | e }}</td>
+		</tr>
+		<tr>
+			<td><div class="cap">{{ _("Invoice date") }}</div>{{ day(doc.posting_date) }}</td>
+			<td><div class="cap">{{ _("Due date") }}</div>{{ day(doc.due_date or doc.posting_date) }}</td>
+			<td>
+				<div class="cap">{{ _("Period") }}</div>
+				{% if doc.from_date %}{{ _("{0} to {1}").format(day(doc.from_date), day(doc.to_date or doc.from_date)) }}{% endif %}
+			</td>
+		</tr>
+	</table>
+
+	<table class="lines">
+		<tr><th>{{ _("Description") }}</th><th class="right">{{ _("Amount") }}</th></tr>
+		{% for item in doc.items %}
+		<tr><td>{{ (item.item_name or item.item_code) | e }}</td><td class="right">{{ money(item.amount) }}</td></tr>
+		{% endfor %}
+	</table>
+
+	<table class="totals">
+		{% if doc.total_taxes_and_charges or doc.discount_amount %}
+		<tr><td>{{ _("Subtotal") }}</td><td class="right">{{ money(doc.net_total) }}</td></tr>
+		{% for tax in doc.taxes %}<tr><td>{{ tax.description | e }}</td><td class="right">{{ money(tax.tax_amount) }}</td></tr>{% endfor %}
+		{% if doc.discount_amount %}<tr><td>{{ _("Discount") }}</td><td class="right">-{{ money(doc.discount_amount) }}</td></tr>{% endif %}
+		{% endif %}
+		<tr class="grand"><td>{{ _("Total") }}</td><td class="right">{{ money(doc.grand_total) }}</td></tr>
+		{% if doc.docstatus == 1 %}
+		<tr><td>{{ _("Already paid") }}</td><td class="right">{{ money(doc.grand_total - doc.outstanding_amount) }}</td></tr>
+		<tr class="grand"><td>{{ _("Still to pay") }}</td><td class="right">{{ money(doc.outstanding_amount) }}</td></tr>
+		{% endif %}
+	</table>
+	{#- Not doc.in_words: stored at submit, in the language of whoever submitted. -#}
+	<div class="words muted">{{ frappe.utils.money_in_words(doc.grand_total, doc.currency) | e }}</div>
+
+	{% if ctx.payments %}
+	<h4>{{ _("Payments") }}</h4>
+	<table class="lines">
+		<tr><th>{{ _("Date") }}</th><th>{{ _("Mode of payment") }}</th><th>{{ _("Reference") }}</th><th class="right">{{ _("Amount") }}</th></tr>
+		{% for payment in ctx.payments %}
+		<tr>
+			<td>{{ day(payment.date) }}</td>
+			<td>{{ (_("Paid online") if payment.paidBy == "online" else _("Paid to the landlord") if payment.paidBy == "landlord" else _(payment.mode or "")) | e }}</td>
+			<td>{{ (payment.reference or payment.id) | e }}</td>
+			<td class="right">{{ money(payment.amount) }}</td>
+		</tr>
+		{% endfor %}
+	</table>
+	{% endif %}
+</div>

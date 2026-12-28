@@ -36,7 +36,15 @@ from PIL import Image
 from skyeng_immo import access
 from skyeng_immo.access import Scope
 
-from . import data, landlord_leases, maintenance, rent_payment, request_payment, tenant_payment
+from . import (
+	data,
+	landlord_leases,
+	maintenance,
+	print_context,
+	rent_payment,
+	request_payment,
+	tenant_payment,
+)
 
 LANGUAGES = ("fr", "en")
 MAX_PHOTOS = 2
@@ -714,12 +722,12 @@ def cancel_lease(name: str) -> dict:
 
 @frappe.whitelist(methods=["GET"])
 def download(kind: str, name: str):
-	"""PDF of an invoice or of a receipt (the Payment Entry), from the standard print format, as a download."""
+	"""PDF of an invoice or of a receipt (the Payment Entry), from the Sky Immo print formats, as a download."""
 	scope = _scope()
 	if kind == "invoice":
 		if not _can_see_invoice(scope, name):
 			_not_found()
-		doctype = "Sales Invoice"
+		doctype, print_format = "Sales Invoice", print_context.RENT_INVOICE
 	elif kind == "receipt":
 		invoices = frappe.get_all(
 			"Payment Entry Reference",
@@ -732,7 +740,7 @@ def download(kind: str, name: str):
 		allowed = bool(invoices) and all(_can_see_invoice(scope, invoice) for invoice in invoices)
 		if not allowed or frappe.db.get_value("Payment Entry", name, "docstatus") != 1:
 			_not_found()
-		doctype = "Payment Entry"
+		doctype, print_format = "Payment Entry", print_context.RECEIPT
 	else:
 		_not_found()
 
@@ -744,7 +752,7 @@ def download(kind: str, name: str):
 	try:
 		with print_language(language):
 			try:
-				pdf = frappe.get_print(doctype, name, as_pdf=True)
+				pdf = frappe.get_print(doctype, name, print_format, as_pdf=True)
 			except Exception:
 				# PDF engine down or misconfigured (wkhtmltopdf cannot reach the site):
 				# the person still gets their document, as a printable page.
@@ -752,7 +760,7 @@ def download(kind: str, name: str):
 				frappe.log_error(f"Sky Immo: PDF of {doctype} {name}, falling back to HTML")
 				from werkzeug.wrappers import Response
 
-				page = frappe.get_print(doctype, name)
+				page = frappe.get_print(doctype, name, print_format)
 				return Response(page, mimetype="text/html")
 	finally:
 		frappe.flags.ignore_print_permissions = previous

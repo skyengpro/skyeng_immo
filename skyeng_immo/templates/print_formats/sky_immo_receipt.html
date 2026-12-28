@@ -1,0 +1,52 @@
+{#- Print format "Sky Immo Receipt" (fixture). Values come from users: every one goes through `e`. -#}
+{%- set ctx = sky_immo_receipt(doc) -%}
+{%- set currency = doc.paid_from_account_currency -%}
+{%- macro money(value) -%}{{ frappe.utils.fmt_money(value, currency=currency) }}{%- endmacro -%}
+{%- set day = frappe.utils.formatdate -%}
+<style>{% include "skyeng_immo/templates/print_formats/sky_immo_print.css" %}</style>
+<div class="sky-print">
+	<table class="head">
+		<tr>
+			<td><div class="company">{{ doc.company | e }}</div></td>
+			<td class="right">
+				<div class="title">{{ _("Rent receipt") }}</div>
+				<div class="muted">{{ doc.name | e }}</div>
+				{% if doc.docstatus == 2 %}<div class="stamp void">{{ _("CANCELLED") }}</div>
+				{% elif doc.docstatus == 0 %}<div class="stamp void">{{ _("DRAFT") }}</div>{% endif %}
+			</td>
+		</tr>
+	</table>
+
+	<table class="box">
+		<tr>
+			<td>
+				<div class="cap">{{ _("Received from") }}</div>{{ (doc.party_name or doc.party) | e }}
+				{% if ctx.payer_email %}<div class="muted">{{ ctx.payer_email | e }}</div>{% endif %}
+				{% if ctx.payer_mobile %}<div class="muted">{{ ctx.payer_mobile | e }}</div>{% endif %}
+			</td>
+			<td><div class="cap">{{ _("Landlord") }}</div>{{ (ctx.landlord or "") | e }}</td>
+			<td><div class="cap">{{ _("Date") }}</div>{{ day(doc.posting_date) }}</td>
+		</tr>
+		<tr>
+			<td><div class="cap">{{ _("Mode of payment") }}</div>{{ (_("Paid online") if ctx.paid_by == "online" else _("Paid to the landlord") if ctx.paid_by == "landlord" else _(doc.mode_of_payment or "")) | e }}</td>
+			<td><div class="cap">{{ _("Reference") }}</div>{{ (doc.reference_no or "") | e }}</td>
+			<td><div class="cap">{{ _("Amount received") }}</div><span class="amount">{{ money(doc.paid_amount) }}</span></td>
+		</tr>
+	</table>
+	<div class="words muted">{{ frappe.utils.money_in_words(doc.paid_amount, currency) | e }}</div>
+
+	{% if ctx.lines %}
+	<h4>{{ _("For") }}</h4>
+	<table class="lines">
+		<tr><th>{{ _("Invoice") }}</th><th>{{ _("Unit") }}</th><th>{{ _("Period") }}</th><th class="right">{{ _("Amount") }}</th></tr>
+		{% for line in ctx.lines %}
+		<tr>
+			<td class="nowrap">{{ line.invoice | e }}</td>
+			<td>{{ (line.unit or "") | e }}</td>
+			<td class="nowrap">{% if line.from_date %}{{ _("{0} to {1}").format(day(line.from_date), day(line.to_date or line.from_date)) }}{% endif %}</td>
+			<td class="right nowrap">{{ money(line.amount) }}</td>
+		</tr>
+		{% endfor %}
+	</table>
+	{% endif %}
+</div>

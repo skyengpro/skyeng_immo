@@ -1,0 +1,32 @@
+[
+ {
+  "custom_format": 1,
+  "disabled": 0,
+  "doc_type": "Sales Invoice",
+  "doctype": "Print Format",
+  "html": "{% include \"skyeng_immo/templates/print_formats/sky_immo_rent_invoice.html\" %}\n",
+  "module": "Immobilier",
+  "name": "Sky Immo Rent Invoice",
+  "paper_size": "A4",
+  "pdf_generator": "wkhtmltopdf",
+  "print_format_for": "DocType",
+  "print_format_type": "Jinja",
+  "raw_printing": 0,
+  "standard": "No"
+ },
+ {
+  "custom_format": 1,
+  "disabled": 0,
+  "doc_type": "Payment Entry",
+  "doctype": "Print Format",
+  "html": "{% include \"skyeng_immo/templates/print_formats/sky_immo_receipt.html\" %}\n",
+  "module": "Immobilier",
+  "name": "Sky Immo Receipt",
+  "paper_size": "A4",
+  "pdf_generator": "wkhtmltopdf",
+  "print_format_for": "DocType",
+  "print_format_type": "Jinja",
+  "raw_printing": 0,
+  "standard": "No"
+ }
+]

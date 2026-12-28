@@ -22,6 +22,8 @@ from frappe.utils import add_days, fmt_money, formatdate, get_url, getdate, toda
 from skyeng_immo.access import LANDLORD as LANDLORD_ROLE
 from skyeng_immo.access import TENANT as TENANT_ROLE
 
+from .print_context import RECEIPT
+
 REMINDER_DAYS = 5
 APP_ROUTE = "/sky-immo"
 
@@ -398,6 +400,7 @@ def send_payment_emails(payment_entry: str):
 				"print_format_attachment": 1,
 				"doctype": "Payment Entry",
 				"name": pe.name,
+				"print_format": RECEIPT,
 				"file_name": pe.name,
 				"lang": lang,
 			}
